@@ -1,0 +1,1033 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brightside Office</title>
+<link rel="icon" href="data:,">
+<style>
+:root{
+  --ink:#101828; --ink2:#344054; --mut:#667085; --faint:#98a2b3; --line:#e4e7ec; --line2:#f2f4f7;
+  --bg:#f7f8fa; --card:#fff; --side:#0c1c1b; --side2:#14302d; --sidetx:#a9c2be;
+  --acc:#0e7c6b; --acc2:#0b6a5b; --accbg:#e7f4f1;
+  --blue:#1d4ed8; --bluebg:#eaf0fd; --green:#067647; --greenbg:#e7f6ee; --amber:#b54708; --amberbg:#fef4e6;
+  --red:#b42318; --redbg:#fdeceb; --violet:#6941c6; --violetbg:#f2edfd; --gray:#475467; --graybg:#f2f4f7;
+  --r:10px; --sh:0 1px 2px rgba(16,24,40,.05); --sh2:0 12px 32px -8px rgba(16,24,40,.22);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font:14px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--acc);text-decoration:none}
+svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.app{display:grid;grid-template-columns:232px 1fr;height:100vh}
+/* sidebar */
+.side{background:var(--side);color:var(--sidetx);display:flex;flex-direction:column;padding:16px 12px}
+.brand{display:flex;align-items:center;gap:10px;padding:4px 8px 18px;color:#fff}
+.brand b{font-size:15px;letter-spacing:-.01em;display:block}
+.brand small{font-size:11.5px;color:#7fa39d}
+.nav a{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;color:var(--sidetx);font-weight:500;margin:1px 0}
+.nav a:hover{background:var(--side2);color:#e6f2ef}
+.nav a.on{background:#1d3f3b;color:#fff}
+.nav a .cnt{margin-left:auto;background:var(--acc);color:#fff;font-size:11px;font-weight:600;padding:1px 7px;border-radius:99px}
+.nav .sec{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:#5f837d;padding:14px 10px 6px}
+.side .foot{margin-top:auto;border-top:1px solid #1f3a37;padding:9px 8px 0;font-size:12px;color:#7fa39d}
+.side .foot b{color:#dbe9e6;font-weight:600;display:block}
+/* main */
+.main{display:flex;flex-direction:column;min-width:0;overflow:hidden}
+.top{height:60px;display:flex;align-items:center;gap:16px;padding:0 28px;border-bottom:1px solid var(--line);background:#fff;flex:none}
+.top h1{font-size:17px;margin:0;letter-spacing:-.01em;font-weight:650}
+.top .search{margin-left:auto;position:relative;width:300px}
+.top .search input{width:100%;padding:8px 12px 8px 34px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.top .search svg{position:absolute;left:11px;top:10px;color:var(--faint)}
+.content{flex:1;overflow:auto;padding:24px 28px 40px}
+/* primitives */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh)}
+.row{display:flex;align-items:center;gap:10px}
+.toolbar{display:flex;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+.grow{flex:1}
+.btn{display:inline-flex;align-items:center;gap:7px;padding:8px 13px;border-radius:8px;border:1px solid var(--line);background:#fff;font-weight:550;cursor:pointer;white-space:nowrap}
+.btn:hover{background:var(--line2)}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.pri:hover{background:var(--acc2)}
+.btn.dan{color:var(--red);border-color:#f5c6c2}
+.btn.dan:hover{background:var(--redbg)}
+.btn.sm{padding:5px 9px;font-size:13px}
+.btn.ghost{border-color:transparent;background:transparent}
+input.f,select.f,textarea.f{padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;min-width:0}
+input.f:focus,select.f:focus,textarea.f:focus{outline:2px solid #b7e1d9;border-color:var(--acc)}
+textarea.f{resize:vertical;min-height:120px}
+label.l{display:flex;flex-direction:column;gap:5px;font-size:12.5px;font-weight:600;color:var(--ink2)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+table.t{width:100%;border-collapse:collapse}
+.t th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);font-weight:600;text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);background:#fbfcfd;position:sticky;top:0}
+.t td{padding:10px 14px;border-bottom:1px solid var(--line2);vertical-align:middle}
+.t tr.click{cursor:pointer}
+.t tr.click:hover td{background:#f7fbfa}
+.t td.num,.t th.num{text-align:right;font-variant-numeric:tabular-nums}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;color:var(--ink2)}
+.mut{color:var(--mut)} .small{font-size:12.5px}
+.pill{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:600;white-space:nowrap}
+.pill:before{content:"";width:6px;height:6px;border-radius:9px;background:currentColor;opacity:.8}
+.p-blue{color:var(--blue);background:var(--bluebg)} .p-green{color:var(--green);background:var(--greenbg)}
+.p-amber{color:var(--amber);background:var(--amberbg)} .p-red{color:var(--red);background:var(--redbg)}
+.p-violet{color:var(--violet);background:var(--violetbg)} .p-gray{color:var(--gray);background:var(--graybg)}
+.empty{padding:48px;text-align:center;color:var(--mut)}
+.pager{display:flex;align-items:center;gap:10px;padding:10px 14px;border-top:1px solid var(--line);font-size:13px;color:var(--mut)}
+.kv{display:grid;grid-template-columns:130px 1fr;gap:8px 14px;font-size:13.5px}
+.kv dt{color:var(--mut)} .kv dd{margin:0}
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin-bottom:14px}
+.tabs button{border:0;background:none;padding:9px 14px;font-weight:600;color:var(--mut);border-bottom:2px solid transparent;cursor:pointer}
+.tabs button.on{color:var(--acc);border-color:var(--acc)}
+h2.h{font-size:15px;margin:0 0 12px;font-weight:650}
+/* inbox */
+.mail{display:grid;grid-template-columns:380px 1fr;height:calc(100vh - 60px - 64px);min-height:420px}
+.mlist{border-right:1px solid var(--line);overflow:auto}
+.mitem{padding:12px 16px;border-bottom:1px solid var(--line2);cursor:pointer;display:grid;grid-template-columns:1fr auto;gap:2px 10px}
+.mitem:hover{background:#f7fbfa} .mitem.on{background:var(--accbg)}
+.mitem .who{font-weight:500} .mitem.unread .who,.mitem.unread .sub{font-weight:700}
+.mitem .sub{grid-column:1/-1;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mitem .when{font-size:12px;color:var(--faint)}
+.mitem .dot{display:inline-block;width:7px;height:7px;border-radius:9px;background:var(--acc);margin-right:7px;vertical-align:1px}
+.mread{padding:24px 28px;overflow:auto}
+.mread h2{margin:0 0 6px;font-size:19px;letter-spacing:-.01em}
+.mbody{white-space:pre-wrap;margin-top:20px;line-height:1.6;max-width:720px}
+/* schedule */
+.sched{overflow:auto}
+.sgrid{position:relative;min-width:1100px}
+.shead,.srow{display:grid;grid-template-columns:236px 1fr}
+.shead{position:sticky;top:0;background:#fbfcfd;z-index:2;border-bottom:1px solid var(--line)}
+.hours{position:relative;height:34px;margin-right:22px}
+.hours span{position:absolute;top:9px;font-size:11.5px;color:var(--mut);transform:translateX(-50%)}
+.srow{border-bottom:1px solid var(--line2);min-height:74px}
+.tech{padding:10px 14px;border-right:1px solid var(--line);background:#fff}
+.tech b{display:block;font-weight:600}
+.tech small{color:var(--mut);font-size:11.5px}
+.lane.off{background:repeating-linear-gradient(135deg,#f7f8fa 0 9px,#eef1f4 9px 18px)}
+.offtag{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:12px;color:#5b6573;background:#fff;border:1px solid var(--line);border-radius:999px;padding:3px 10px;display:inline-flex;gap:6px;align-items:center;pointer-events:none}
+.offtag .i{width:14px;height:14px}
+.job.warn{box-shadow:inset 0 0 0 2px var(--red)}
+.lane{position:relative;margin-right:22px;background-image:linear-gradient(to right,var(--line2) 1px,transparent 1px);background-size:calc(100%/20) 100%}
+.job{position:absolute;top:7px;bottom:7px;border-radius:7px;padding:5px 8px;font-size:11.5px;line-height:1.3;overflow:hidden;cursor:pointer;
+  background:#e3f2ef;border:1px solid #a9d9cf;color:#0b4d43}
+.job:hover{box-shadow:var(--sh2);z-index:3}
+.job b{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.job.cb{background:#f2edfd;border-color:#cfc0f5;color:#4a2b97}
+.job.term{background:#fef4e6;border-color:#f7d3a6;color:#7a3405}
+/* modal */
+.scrim{position:fixed;inset:0;background:rgba(16,24,40,.42);display:flex;align-items:flex-start;justify-content:center;padding:6vh 20px;z-index:50;overflow:auto}
+.modal{background:#fff;border-radius:14px;box-shadow:var(--sh2);width:min(640px,100%)}
+.modal.wide{width:min(860px,100%)}
+.mh{display:flex;align-items:center;gap:10px;padding:18px 22px;border-bottom:1px solid var(--line)}
+.mh h3{margin:0;font-size:16px;font-weight:650}
+.mb{padding:20px 22px;display:flex;flex-direction:column;gap:14px}
+.mf{display:flex;gap:10px;justify-content:flex-end;padding:14px 22px;border-top:1px solid var(--line);background:#fbfcfd;border-radius:0 0 14px 14px}
+.err{background:var(--redbg);color:var(--red);border:1px solid #f5c6c2;border-radius:8px;padding:9px 12px;font-size:13px}
+.toast{position:fixed;right:22px;bottom:22px;background:var(--ink);color:#fff;padding:11px 16px;border-radius:10px;box-shadow:var(--sh2);z-index:80;font-weight:500}
+.toast.bad{background:var(--red)}
+.picker{position:relative}
+.picker .drop{position:absolute;left:0;right:0;top:100%;margin-top:4px;background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:var(--sh2);z-index:60;max-height:240px;overflow:auto}
+.picker .drop div{padding:8px 11px;cursor:pointer;font-size:13px}
+.picker .drop div:hover{background:var(--accbg)}
+.lines .ln{display:grid;grid-template-columns:1fr 90px 34px;gap:8px;margin-bottom:8px}
+.stat{padding:14px 16px} .stat small{color:var(--mut);font-size:12px;display:block} .stat b{font-size:20px;letter-spacing:-.02em}
+.hb{white-space:pre-wrap;line-height:1.65;max-width:860px;padding:26px 30px}
+.sectitle{display:flex;align-items:center;gap:10px;margin:22px 0 10px}
+.nav{overflow:auto;flex:1;margin-right:-6px;padding-right:6px}
+.nav .sec{padding:9px 10px 3px;font-size:10.5px}
+.nav a{padding:5px 10px;font-size:13.5px}
+.brand{padding-bottom:12px!important}
+/* chat */
+.chat{display:grid;grid-template-columns:220px 1fr;height:calc(100vh - 60px - 48px);min-height:460px;overflow:hidden}
+.chlist{border-right:1px solid var(--line);padding:12px 8px;background:#fbfcfd}
+.chlist .lbl{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--faint);padding:6px 10px}
+.chlist a{display:flex;gap:8px;align-items:center;padding:7px 10px;border-radius:7px;color:var(--ink2);font-weight:550}
+.chlist a.on{background:var(--accbg);color:var(--acc2)} .chlist a:hover{background:var(--line2)}
+.chlist a small{margin-left:auto;color:var(--faint);font-weight:500}
+.chmain{display:flex;flex-direction:column;min-width:0}
+.chhead{padding:13px 20px;border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:baseline}
+.chhead b{font-size:15px}
+.msgs{flex:1;overflow:auto;padding:14px 20px}
+.msg{display:grid;grid-template-columns:36px 1fr;gap:4px 12px;padding:8px 6px;border-radius:8px}
+.msg:hover{background:#fafbfc} .msg:hover .mact{opacity:1}
+.av{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;font-weight:700;font-size:12.5px;color:#fff;grid-row:span 2}
+.mhd{display:flex;gap:8px;align-items:baseline} .mhd b{font-weight:650} .mhd span{font-size:12px;color:var(--faint)}
+.mtx{white-space:pre-wrap;line-height:1.5}
+.mact{opacity:0;margin-left:auto;transition:opacity .12s}
+.thread{margin:2px 0 6px 48px;border-left:2px solid var(--line);padding-left:10px}
+.thread .msg{grid-template-columns:28px 1fr} .thread .av{width:26px;height:26px;font-size:11px;border-radius:7px}
+.composer{border-top:1px solid var(--line);padding:12px 16px;display:flex;flex-direction:column;gap:8px}
+.composer textarea{min-height:64px}
+.replying{display:flex;align-items:center;gap:10px;background:var(--accbg);color:var(--acc2);padding:7px 10px;border-radius:8px;font-size:13px}
+/* calendar */
+.cal{overflow:auto}
+.calg{display:grid;grid-template-columns:62px repeat(5,1fr);min-width:900px}
+.calh{position:sticky;top:0;z-index:2;background:#fbfcfd;border-bottom:1px solid var(--line);padding:10px 12px;font-weight:600;font-size:13px}
+.calh small{display:block;color:var(--mut);font-weight:500}
+.tcol{position:relative;border-right:1px solid var(--line)}
+.tcol span{position:absolute;right:8px;font-size:11px;color:var(--faint);transform:translateY(-50%)}
+.dcol{position:relative;border-right:1px solid var(--line2);height:640px;background-image:linear-gradient(to bottom,var(--line2) 1px,transparent 1px);background-size:100% 64px}
+.dcol.off{background-color:#f6f7f9}
+.dcol .offnote{position:absolute;inset:auto 8px 8px 8px;text-align:center;font-size:12px;color:var(--mut)}
+.ev{position:absolute;left:4px;right:4px;border-radius:7px;padding:4px 7px;font-size:11.5px;line-height:1.3;overflow:hidden;cursor:pointer;
+  background:var(--bluebg);border:1px solid #c7d7fb;color:#1a3a9c}
+.ev b{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ev.job{background:#eef1f4;border-color:#d7dce2;color:#475467;cursor:default}
+.ev.lv{background:repeating-linear-gradient(135deg,#f7f8fa 0 8px,#eceff3 8px 16px);border-color:#d7dce2;color:#475467;cursor:default}
+.ev:hover{box-shadow:var(--sh2);z-index:3}
+.chk{display:grid;grid-template-columns:repeat(2,1fr);gap:6px 14px;max-height:220px;overflow:auto;padding:10px;border:1px solid var(--line);border-radius:8px}
+.chk label{display:flex;gap:8px;align-items:center;font-size:13px}
+/* misc */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}
+.t tr.grp td{background:var(--line2);font-weight:650;font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink2);padding-top:8px;padding-bottom:6px}
+.t tr.tot td{font-weight:700;border-top:2px solid var(--ink2);background:#fff} .t tr.sub td{font-weight:600;color:var(--ink2)}
+.periods{padding:14px 16px;margin-bottom:18px} .pstrip{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-top:12px}
+.pcell{display:flex;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:10px;color:var(--ink2)} .pcell small{display:block;color:var(--mut);font-size:12px}
+.pcell.locked{background:var(--line2)} .pcell.open{border-color:var(--acc);background:var(--accbg);color:var(--acc2)} .pcell .i{width:18px;height:18px;flex:none}
+.scrollt{max-height:560px;overflow:auto} .ch{padding:12px 14px;border-bottom:1px solid var(--line);font-weight:650;display:flex;gap:8px;align-items:baseline}
+.jl,.jhead{display:grid;grid-template-columns:2.3fr 2fr 1fr 1fr 34px;gap:8px;align-items:center;margin-bottom:8px} .jhead{font-size:12px;color:var(--mut);font-weight:600;margin:16px 0 6px}
+.jl .num{text-align:right} [hidden]{display:none!important} .t td.num{white-space:nowrap} .nw{white-space:nowrap} .f.sm{padding:5px 8px;font-size:13px;max-width:260px}
+.doc{white-space:pre-wrap;line-height:1.65;font-size:14px;background:#fbfcfd;border:1px solid var(--line);border-radius:10px;padding:18px 20px;max-height:60vh;overflow:auto}
+.hcell{display:inline-flex;flex-direction:column;align-items:center;min-width:44px}
+.hcell small{font-size:10.5px;color:var(--amber);font-weight:600}
+.sqlwrap{display:grid;grid-template-columns:270px 1fr;gap:16px}
+.schema{padding:14px 16px;max-height:calc(100vh - 170px);overflow:auto;font-size:12.5px}
+.schema b{display:block;margin-top:10px;font-family:ui-monospace,Menlo,monospace;font-size:12.5px}
+.schema span{color:var(--mut);font-family:ui-monospace,Menlo,monospace}
+textarea.code{font-family:ui-monospace,Menlo,monospace;font-size:13px;min-height:130px}
+.match{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.match div{background:#fbfcfd;border:1px solid var(--line);border-radius:8px;padding:9px 11px}
+.match small{display:block;color:var(--mut);font-size:11.5px}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand">
+      <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="8" fill="#0e7c6b"/><path d="M7 20a8 8 0 0 1 16 0" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><path d="M15 7.5v3M8.6 10.2l2 2M21.4 10.2l-2 2M5 20h20" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>
+      <div><b>Brightside</b><small>Pest &amp; Property Services</small></div>
+    </div>
+    <nav class="nav" id="nav"></nav>
+    <div class="foot"><b>Office account</b><span id="clock"></span></div>
+  </aside>
+  <main class="main">
+    <header class="top">
+      <h1 id="title">Inbox</h1>
+      <div class="search"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input id="gsearch" placeholder="Search customers by name, email, phone, suburb" aria-label="Search customers"></div>
+    </header>
+    <section class="content" id="view"></section>
+  </main>
+</div>
+<div id="layer"></div>
+<script>
+"use strict";
+const ICONS={
+ lock:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+ unlock:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.6-1.7"/>',
+ ledger:'<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M9 9h6M9 13h6M9 17h3"/>',
+ journal:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+ scale:'<path d="M12 3v18M7 21h10M4 7h16"/><path d="M7 7l-3 7h6zM17 7l-3 7h6z"/>',
+ truck:'<path d="M2 6h12v10H2zM14 9h4l4 4v3h-8"/><circle cx="6.5" cy="17.5" r="1.8"/><circle cx="17.5" cy="17.5" r="1.8"/>',
+ inbox:'<polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/>',
+ calendar:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+ jobs:'<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4M12 16h4M8 11h.01M8 16h.01"/>',
+ users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
+ quote:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/>',
+ receipt:'<path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8M12 17.5v-11"/>',
+ box:'<path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/>',
+ tag:'<path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r="1"/>',
+ book:'<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>',
+ hash:'<path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18"/>',
+ file:'<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/>',
+ play:'<polygon points="6 3 20 12 6 21 6 3"/>',
+ chat:'<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+ target:'<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
+ sign:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="m9 15 2 2 4-4"/>',
+ bill:'<path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 7h8M8 11h8M8 15h5"/>',
+ bank:'<path d="M3 22h18M6 18v-7M10 18v-7M14 18v-7M18 18v-7"/><path d="m12 2 9 5H3z"/>',
+ percent:'<path d="M19 5 5 19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/>',
+ wallet:'<path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>',
+ folder:'<path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/>',
+ chart:'<path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-3"/>',
+ plus:'<path d="M5 12h14M12 5v14"/>', away:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M9 15l6 0"/>',
+ clip:'<path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>', left:'<path d="m15 18-6-6 6-6"/>', right:'<path d="m9 18 6-6-6-6"/>',
+ x:'<path d="M18 6 6 18M6 6l12 12"/>', send:'<path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>',
+ reply:'<polyline points="9 17 4 12 9 7"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/>', edit:'<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
+ move:'<path d="M5 12h14M13 6l6 6-6 6"/>', truck:'<path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.62l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/>'
+};
+const ic=(n)=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]}</svg>`;
+const esc=(s)=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const money=(x)=>(Number(x)<0?"−":"")+"$"+Math.abs(Number(x||0)).toLocaleString("en-AU",{minimumFractionDigits:2,maximumFractionDigits:2});
+const MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"], DOW=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+const fdate=(d)=>{if(!d)return"";const [y,m,dd]=d.slice(0,10).split("-").map(Number);const dt=new Date(Date.UTC(y,m-1,dd));return `${DOW[dt.getUTCDay()]} ${dd} ${MON[m-1]} ${y}`};
+const addDays=(d,n)=>{const [y,m,dd]=d.split("-").map(Number);const t=new Date(Date.UTC(y,m-1,dd+n));return t.toISOString().slice(0,10)};
+const PILL={scheduled:"blue",completed:"green",cancelled:"gray",draft:"gray",sent:"blue",accepted:"green",declined:"red",pending_approval:"violet",
+  expired:"gray",unpaid:"amber",partially_paid:"amber",paid:"green",void:"gray",overdue:"red",ordered:"blue",received:"green"};
+const pill=(s,label)=>`<span class="pill p-${PILL[s]||"gray"}">${esc(label||String(s).replace(/_/g," "))}</span>`;
+let META={}, TECHS=[], SERVICES=[];
+
+async function call(name,args={}){
+  const r=await fetch("/api/call",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name,args})});
+  const j=await r.json(); if(j&&j.error) throw new Error(j.error); return j;
+}
+async function get(path){return (await fetch(path)).json()}
+function toast(msg,bad){const t=document.createElement("div");t.className="toast"+(bad?" bad":"");t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),3200)}
+async function act(fn,okMsg){try{const r=await fn();if(okMsg)toast(okMsg);return r}catch(e){toast(e.message,true);throw e}}
+
+/* ---------- modal ---------- */
+function modal({title,body,foot,wide,onMount}){
+  const L=$("#layer");const el=document.createElement("div");el.className="scrim";
+  el.innerHTML=`<div class="modal ${wide?"wide":""}" role="dialog" aria-label="${esc(title)}"><div class="mh"><h3>${esc(title)}</h3><span class="grow"></span>
+   <button class="btn ghost sm" data-close aria-label="Close">${ic("x")}</button></div><div class="mb">${body}</div>${foot?`<div class="mf">${foot}</div>`:""}</div>`;
+  el.addEventListener("click",e=>{if(e.target===el||e.target.closest("[data-close]"))el.remove()});
+  L.appendChild(el); onMount&&onMount(el); const f=$("input.f,select.f,textarea.f",el); f&&f.focus(); return el;
+}
+function formErr(m,msg){let e=$(".err",m);if(!e){e=document.createElement("div");e.className="err";$(".mb",m).prepend(e)}e.textContent=msg}
+async function submit(m,fn,okMsg,after){try{const r=await fn();m.remove();toast(okMsg);after&&after(r);route()}catch(e){formErr(m,e.message)}}
+
+/* customer picker */
+function custPicker(id,val=""){return `<div class="picker"><input class="f" style="width:100%" id="${id}" value="${esc(val)}" placeholder="Customer ID or start typing a name" autocomplete="off"><div class="drop" hidden></div></div>`}
+function wirePicker(root,id){
+  const inp=$("#"+id,root), drop=inp.nextElementSibling; let tm;
+  inp.addEventListener("input",()=>{clearTimeout(tm);const q=inp.value.trim();if(q.length<2||/^C\d+$/i.test(q)){drop.hidden=true;return}
+    tm=setTimeout(async()=>{const r=await call("search_customers",{query:q});drop.innerHTML=r.results.map(c=>`<div data-id="${c.id}"><b>${esc(c.name)}</b> <span class="mut">· ${c.id} · ${esc(c.suburb)}</span></div>`).join("")||'<div class="mut">No matches</div>';drop.hidden=false},200)});
+  drop.addEventListener("click",e=>{const d=e.target.closest("[data-id]");if(d){inp.value=d.dataset.id;drop.hidden=true}});
+}
+const techOpts=(sel)=>TECHS.map(t=>`<option value="${t.id}" ${t.id===sel?"selected":""}>${esc(t.name)} (${t.id})</option>`).join("");
+const svcOpts=(sel)=>SERVICES.map(s=>`<option value="${s.code}" ${s.code===sel?"selected":""}>${s.code} — ${esc(s.name)} (${money(s.price)})</option>`).join("");
+const techName=(id)=>(TECHS.find(t=>t.id===id)||{}).name||id;
+
+/* ---------- nav / router ---------- */
+const PAGES=[["inbox","Inbox","inbox","Communicate"],["chat","Team chat","chat","Communicate"],["calendar","Calendar","calendar","Communicate"],
+  ["schedule","Schedule","calendar","Operations"],["jobs","Jobs","jobs","Operations"],["customers","Customers","users","Operations"],
+  ["leads","Leads","target","Sales"],["contracts","Contracts","sign","Sales"],["quotes","Quotes","quote","Sales"],
+  ["invoices","Invoices","receipt","Accounts"],["bills","Supplier bills","bill","Accounts"],["bank","Bank","bank","Accounts"],["gst","GST / BAS","percent","Accounts"],
+  ["ledger","Ledger","ledger","Books"],["journals","Journals","journal","Books"],["reconcile","Bank reconciliation","scale","Books"],["financials","Financials","chart","Books"],["assets","Fixed assets","truck","Books"],
+  ["payroll","Payroll","wallet","People"],["team","Team","users","People"],
+  ["stock","Stock","box","Company"],["pricebook","Price book","tag","Company"],["drive","Drive","folder","Company"],["reports","Reports","chart","Company"],["handbook","Policy handbook","book","Company"]];
+function drawNav(){const cur=(location.hash.slice(2)||"inbox").split("/")[0];let sec="";
+  $("#nav").innerHTML=PAGES.map(([k,l,i,g])=>{const h=g!==sec?`<div class="sec">${g}</div>`:"";sec=g;
+   return h+`<a href="#/${k}" class="${cur===k?"on":""}">${ic(i)}<span>${l}</span>${k==="inbox"&&META.unread?`<span class="cnt">${META.unread}</span>`:""}${k==="bills"&&META.draft_bills?`<span class="cnt">${META.draft_bills}</span>`:""}</a>`}).join("")}
+async function refreshMeta(){META=await get("/api/meta");$("#clock").textContent=fdate(META.today)+" · "+META.now.slice(11);drawNav()}
+async function route(){
+  const [page,...rest]=(location.hash.slice(2)||"inbox").split("/");const def=PAGES.find(p=>p[0]===page)||PAGES[0];
+  $("#title").textContent=def[1];drawNav();const v=$("#view");
+  try{await VIEWS[def[0]](v,rest.map(decodeURIComponent))}catch(e){v.innerHTML=`<div class="err">${esc(e.message)}</div>`}
+  refreshMeta();
+}
+window.addEventListener("hashchange",()=>{$("#layer").innerHTML="";route()});
+
+/* ---------- views ---------- */
+const VIEWS={};
+const INBOX={tab:"inbox",sel:null};
+VIEWS.inbox=async(v,[id])=>{
+  if(id)INBOX.sel=id;
+  const list=INBOX.tab==="inbox"?(await call("list_emails")).emails:(await get("/api/sent")).emails.sort((a,b)=>b.id.localeCompare(a.id));
+  let reader='<div class="empty">Select a message to read it.</div>';
+  if(INBOX.sel&&INBOX.tab==="inbox"&&list.find(e=>e.id===INBOX.sel)){const e=await call("read_email",{email_id:INBOX.sel});
+    reader=`<div class="row" style="margin-bottom:10px"><span class="mono">${e.id}</span><span class="grow"></span>
+      <button class="btn sm" id="replyBtn">${ic("reply")} Reply</button></div><h2>${esc(e.subject)}</h2>
+      <div class="mut small"><b style="color:var(--ink)">${esc(e.from_name)}</b> &lt;${esc(e.from)}&gt; · ${fdate(e.received)} ${e.received.slice(11)}</div>
+      <div class="mbody">${esc(e.body)}</div>`;
+    const me=list.find(x=>x.id===INBOX.sel);if(me)me.read=true;}
+  if(INBOX.sel&&INBOX.tab==="sent"){const e=list.find(x=>x.id===INBOX.sel);if(e)reader=`<span class="mono">${e.id}</span><h2 style="margin-top:8px">${esc(e.subject)}</h2>
+      <div class="mut small">To ${esc(e.to)} · ${fdate(e.sent)} ${String(e.sent).slice(11)}</div><div class="mbody">${esc(e.body)}</div>`}
+  v.innerHTML=`<div class="toolbar"><div class="tabs" style="margin:0;border:0"><button data-tab="inbox" class="${INBOX.tab==="inbox"?"on":""}">Inbox</button><button data-tab="sent" class="${INBOX.tab==="sent"?"on":""}">Sent</button></div>
+    <span class="grow"></span><button class="btn pri" id="compose">${ic("send")} Compose</button></div>
+    <div class="card mail"><div class="mlist">${list.map(e=>INBOX.tab==="inbox"?`<div class="mitem ${e.read?"":"unread"} ${e.id===INBOX.sel?"on":""}" data-id="${e.id}">
+      <span class="who">${e.read?"":'<span class="dot"></span>'}${esc(e.from_name)}</span><span class="when">${e.received.slice(5,10).split("-").reverse().join("/")} ${e.received.slice(11)}</span>
+      <span class="sub">${esc(e.subject)}</span></div>`:`<div class="mitem ${e.id===INBOX.sel?"on":""}" data-id="${e.id}"><span class="who">To: ${esc(e.to)}</span><span class="when">${esc(e.id)}</span><span class="sub">${esc(e.subject)}</span></div>`).join("")||'<div class="empty">Nothing here.</div>'}</div>
+    <div class="mread">${reader}</div></div>`;
+  $$("[data-tab]",v).forEach(b=>b.onclick=()=>{INBOX.tab=b.dataset.tab;INBOX.sel=null;route()});
+  $$(".mitem",v).forEach(m=>m.onclick=()=>{INBOX.sel=m.dataset.id;location.hash="#/inbox/"+m.dataset.id;if(location.hash==="#/inbox/"+m.dataset.id)route()});
+  $("#compose",v).onclick=()=>compose();
+  const rb=$("#replyBtn",v); if(rb){const e=list.find(x=>x.id===INBOX.sel);rb.onclick=()=>compose(e.from,"Re: "+e.subject)}
+};
+function compose(to="",subject="",body=""){
+  const m=modal({title:"New email",wide:true,body:`<label class="l">To<input class="f" id="m_to" value="${esc(to)}"></label>
+    <label class="l">Subject<input class="f" id="m_subject" value="${esc(subject)}"></label><label class="l">Message<textarea class="f" id="m_body" rows="10">${esc(body)}</textarea></label>`,
+    foot:`<button class="btn" data-close>Discard</button><button class="btn pri" id="m_send">${ic("send")} Send</button>`});
+  $("#m_send",m).onclick=()=>submit(m,()=>call("send_email",{to:$("#m_to",m).value,subject:$("#m_subject",m).value,body:$("#m_body",m).value}),"Email sent");
+}
+
+const SCHED={date:null};
+VIEWS.schedule=async(v,[d])=>{
+  SCHED.date=d||SCHED.date||META.today||"2026-11-16";
+  const [s,tr]=await Promise.all([call("get_schedule",{date:SCHED.date}),call("list_technicians")]);const H0=7*60,H1=17*60,span=H1-H0;
+  const away=(tid)=>tr.leave.find(l=>l.tech_id===tid&&l.date_from<=SCHED.date&&SCHED.date<=l.date_to);
+  const toMin=(t)=>{const [h,m]=t.split(":").map(Number);return h*60+m};
+  const lanes=TECHS.map(t=>{const js=s.jobs.filter(j=>j.tech_id===t.id);const lv=away(t.id);
+    return `<div class="srow"><div class="tech"><b>${esc(t.name)}</b><small>${t.id} · ${t.zones.join(", ")}<br>${t.licences.map(x=>x[0]+x.slice(1).toLowerCase()).join(" + ")} · ${t.max_jobs_per_day} jobs/day max</small></div>
+    <div class="lane${lv?" off":""}">${lv&&!js.length?`<span class="offtag">${ic("away")}On ${lv.type} leave · ${fdate(lv.date_from).slice(4,-5)}–${fdate(lv.date_to).slice(4,-5)}</span>`:""}${js.map(j=>{const l=(toMin(j.start)-H0)/span*100,w=j.duration_min/span*100;
+      return `<div class="job ${j.service_code==="CALLBACK"?"cb":j.service_code.startsWith("TERM")?"term":""}${lv?" warn":""}" style="left:${l}%;width:calc(${w}% - 3px)" data-job="${j.id}" title="${esc(j.customer_name)} ${j.start}–${j.end}${lv?" · technician on leave":""}">
+      <b>${j.start} ${esc(j.customer_name)}</b>${j.service_code} · ${esc(j.suburb)}<br><span class="mono" style="font-size:11px">${j.id}</span></div>`}).join("")}</div></div>`}).join("");
+  const hrs=[];for(let h=7;h<=17;h++)hrs.push(`<span style="left:${(h*60-H0)/span*100}%">${String(h).padStart(2,"0")}:00</span>`);
+  v.innerHTML=`<div class="toolbar"><button class="btn sm" id="prev" aria-label="Previous day">${ic("left")}</button>
+    <input type="date" class="f" id="sdate" value="${SCHED.date}"><button class="btn sm" id="next" aria-label="Next day">${ic("right")}</button>
+    <button class="btn sm" id="today">Today</button><b style="margin-left:6px">${fdate(SCHED.date)}</b><span class="mut">· ${s.jobs.length} jobs scheduled${s.technicians_on_leave.length?` · ${s.technicians_on_leave.length} on leave`:""}</span>
+    <span class="grow"></span><button class="btn" id="leave">${ic("away")} Record leave</button><button class="btn pri" id="newjob">${ic("plus")} New job</button></div>
+    <div class="card sched"><div class="sgrid"><div class="shead"><div class="tech" style="background:#fbfcfd"><small>Technician</small></div><div class="hours">${hrs.join("")}</div></div>${lanes}</div></div>`;
+  const go=(x)=>{location.hash="#/schedule/"+x};
+  $("#prev",v).onclick=()=>go(addDays(SCHED.date,-1));$("#next",v).onclick=()=>go(addDays(SCHED.date,1));
+  $("#today",v).onclick=()=>go(META.today);$("#sdate",v).onchange=(e)=>go(e.target.value);
+  $("#newjob",v).onclick=()=>newJob({date:SCHED.date});$("#leave",v).onclick=()=>leaveModal(SCHED.date);
+  $$("[data-job]",v).forEach(b=>b.onclick=()=>jobModal(b.dataset.job));
+};
+function leaveModal(d){
+  const m=modal({title:"Record technician leave",body:`<label class="l">Technician<select class="f" id="lv_t">${techOpts("")}</select></label>
+   <div class="grid2"><label class="l">From<input type="date" class="f" id="lv_a" value="${d}"></label><label class="l">To (inclusive)<input type="date" class="f" id="lv_b" value="${d}"></label></div>
+   <label class="l">Type<select class="f" id="lv_y"><option value="sick">Sick</option><option value="annual">Annual</option></select></label><label class="l">Note<input class="f" id="lv_n" placeholder="optional"></label>
+   <p class="mut small" style="margin:0">Recording leave does not move any bookings. Reassign the technician's jobs afterwards.</p>`,
+   foot:`<button class="btn" data-close>Cancel</button><button class="btn pri" id="lv_go">Record leave</button>`});
+  $("#lv_go",m).onclick=()=>submit(m,()=>call("record_leave",{tech_id:$("#lv_t",m).value,date_from:$("#lv_a",m).value,date_to:$("#lv_b",m).value,leave_type:$("#lv_y",m).value,note:$("#lv_n",m).value}),"Leave recorded");
+}
+async function jobModal(id){
+  const j=await call("get_job",{job_id:id});const ed=j.status==="scheduled";
+  const m=modal({title:"Job "+j.id,wide:true,body:`<div class="row">${pill(j.status)}<span class="mut">${esc(j.service_code)}</span></div>
+   <dl class="kv"><dt>Customer</dt><dd><a href="#/customers/${j.customer_id}" data-close>${esc(j.customer_name)}</a> <span class="mono">${j.customer_id}</span> · ${esc(j.suburb)} (${j.zone})</dd>
+   <dt>When</dt><dd>${fdate(j.date)} · ${j.start}–${j.end} (${j.duration_min} min)</dd><dt>Technician</dt><dd>${esc(techName(j.tech_id))} <span class="mono">${j.tech_id}</span></dd>
+   <dt>Price</dt><dd>${money(j.price)}</dd>${j.callback_of?`<dt>Callback of</dt><dd class="mono">${j.callback_of}</dd>`:""}${j.quote_id?`<dt>Quote</dt><dd class="mono">${j.quote_id}</dd>`:""}
+   <dt>Notes</dt><dd>${esc(j.notes)||'<span class="mut">—</span>'}</dd></dl>
+   ${ed?`<h2 class="h" style="margin-top:6px">Reschedule / reassign</h2><div class="grid3"><label class="l">Technician<select class="f" id="j_tech">${techOpts(j.tech_id)}</select></label>
+   <label class="l">Date<input type="date" class="f" id="j_date" value="${j.date}"></label><label class="l">Start time<input type="time" class="f" id="j_time" step="1800" value="${j.start}"></label></div>
+   <label class="l">Notes<input class="f" id="j_notes" value="${esc(j.notes)}"></label>`:""}`,
+   foot:ed?`<button class="btn dan" id="j_cancel">Cancel job…</button><span class="grow"></span><button class="btn" data-close>Close</button><button class="btn pri" id="j_save">Save changes</button>`:`<button class="btn" data-close>Close</button>`});
+  if(!ed)return;
+  $("#j_save",m).onclick=()=>{const a={job_id:id};const t=$("#j_tech",m).value,d=$("#j_date",m).value,s=$("#j_time",m).value.slice(0,5),n=$("#j_notes",m).value;
+    if(t!==j.tech_id)a.tech_id=t;if(d!==j.date)a.date=d;if(s!==j.start)a.start_time=s;if(n!==j.notes)a.notes=n;
+    if(Object.keys(a).length===1){m.remove();return}submit(m,()=>call("update_job",a),"Job updated")};
+  $("#j_cancel",m).onclick=()=>{m.remove();const c=modal({title:"Cancel job "+id,body:`<label class="l">Reason<input class="f" id="c_reason" placeholder="e.g. customer request"></label>`,
+    foot:`<button class="btn" data-close>Keep job</button><button class="btn dan" id="c_go">Cancel job</button>`});
+    $("#c_go",c).onclick=()=>submit(c,()=>call("cancel_job",{job_id:id,reason:$("#c_reason",c).value||"cancelled"}),"Job cancelled")};
+}
+function newJob(pre={}){
+  const m=modal({title:"New job",wide:true,body:`<label class="l">Customer${custPicker("n_cust",pre.customer_id||"")}</label>
+   <div class="grid2"><label class="l">Service<select class="f" id="n_svc">${svcOpts(pre.service_code)}</select></label><label class="l">Technician<select class="f" id="n_tech">${techOpts()}</select></label></div>
+   <div class="grid3"><label class="l">Date<input type="date" class="f" id="n_date" value="${pre.date||META.today}"></label><label class="l">Start time<input type="time" class="f" id="n_time" step="1800" value="07:00"></label>
+   <label class="l">Price (blank = price book)<input class="f" id="n_price" inputmode="decimal" value="${pre.price??""}"></label></div>
+   <div class="grid2"><label class="l">Callback of job (warranty)<input class="f" id="n_cb" placeholder="e.g. J1234" value="${pre.callback_of||""}"></label><label class="l">From quote<input class="f" id="n_q" placeholder="e.g. Q1001" value="${pre.quote_id||""}"></label></div>
+   <label class="l">Notes<input class="f" id="n_notes"></label>`,foot:`<button class="btn" data-close>Cancel</button><button class="btn pri" id="n_go">Book job</button>`});
+  wirePicker(m,"n_cust");
+  $("#n_go",m).onclick=()=>{const a={customer_id:$("#n_cust",m).value.trim(),service_code:$("#n_svc",m).value,tech_id:$("#n_tech",m).value,date:$("#n_date",m).value,start_time:$("#n_time",m).value.slice(0,5)};
+    const p=$("#n_price",m).value.trim();if(p!=="")a.price=Number(p);const cb=$("#n_cb",m).value.trim();if(cb)a.callback_of=cb;const q=$("#n_q",m).value.trim();if(q)a.quote_id=q;
+    const n=$("#n_notes",m).value.trim();if(n)a.notes=n;submit(m,()=>call("create_job",a),"Job booked")};
+}
+
+const JOBS={status:"",tech:"",from:"",to:"",cust:"",off:0};
+VIEWS.jobs=async(v)=>{
+  const a={limit:50,offset:JOBS.off};if(JOBS.status)a.status=JOBS.status;if(JOBS.tech)a.tech_id=JOBS.tech;if(JOBS.from)a.date_from=JOBS.from;if(JOBS.to)a.date_to=JOBS.to;if(JOBS.cust)a.customer_id=JOBS.cust;
+  const r=await call("list_jobs",a);const pt=r.jobs.reduce((s,j)=>s+j.price,0);
+  v.innerHTML=`<div class="toolbar"><select class="f" id="f_status"><option value="">All statuses</option>${["scheduled","completed","cancelled"].map(s=>`<option ${JOBS.status===s?"selected":""}>${s}</option>`).join("")}</select>
+   <select class="f" id="f_tech"><option value="">All technicians</option>${techOpts(JOBS.tech)}</select>
+   <label class="row small mut">From<input type="date" class="f" id="f_from" value="${JOBS.from}"></label><label class="row small mut">To<input type="date" class="f" id="f_to" value="${JOBS.to}"></label>
+   <input class="f" id="f_cust" placeholder="Customer ID" style="width:130px" value="${JOBS.cust}"><button class="btn" id="f_go">Apply</button><span class="grow"></span>
+   <button class="btn pri" id="newjob">${ic("plus")} New job</button></div>
+   <div class="card"><table class="t"><thead><tr><th>Job</th><th>Date</th><th>Time</th><th>Customer</th><th>Zone</th><th>Service</th><th>Technician</th><th>Status</th><th class="num">Price</th></tr></thead>
+   <tbody>${r.jobs.map(j=>`<tr class="click" data-job="${j.id}"><td class="mono">${j.id}</td><td>${fdate(j.date)}</td><td>${j.start}–${j.end}</td><td>${esc(j.customer_name)}<div class="mut small">${j.customer_id} · ${esc(j.suburb)}</div></td>
+   <td>${j.zone}</td><td>${j.service_code}</td><td>${esc(techName(j.tech_id))}</td><td>${pill(j.status)}</td><td class="num">${money(j.price)}</td></tr>`).join("")||'<tr><td colspan="9" class="empty">No jobs match.</td></tr>'}</tbody></table>
+   <div class="pager"><span>${r.total_matching} matching · showing ${r.total_matching?r.offset+1:0}–${r.offset+r.returned} · page value ${money(pt)}</span><span class="grow"></span>
+   <button class="btn sm" id="pp" ${JOBS.off?"":"disabled"}>${ic("left")} Prev</button><button class="btn sm" id="pn" ${r.offset+r.returned<r.total_matching?"":"disabled"}>Next ${ic("right")}</button></div></div>`;
+  $("#f_go",v).onclick=()=>{Object.assign(JOBS,{status:$("#f_status",v).value,tech:$("#f_tech",v).value,from:$("#f_from",v).value,to:$("#f_to",v).value,cust:$("#f_cust",v).value.trim(),off:0});route()};
+  $("#pp",v).onclick=()=>{JOBS.off=Math.max(0,JOBS.off-50);route()};$("#pn",v).onclick=()=>{JOBS.off+=50;route()};
+  $("#newjob",v).onclick=()=>newJob();$$("[data-job]",v).forEach(b=>b.onclick=()=>jobModal(b.dataset.job));
+};
+
+const CUST={q:""};
+VIEWS.customers=async(v,[id,tab])=>{
+  if(id)return customerPage(v,id,tab||"jobs");
+  const r=await call("search_customers",{query:CUST.q,include_inactive:true});
+  v.innerHTML=`<div class="toolbar"><input class="f" id="cq" placeholder="Search name, email, phone, address, suburb" style="width:360px" value="${esc(CUST.q)}"><button class="btn" id="cgo">Search</button>
+   <span class="mut small">${r.count} match${r.count===1?"":"es"}${r.count>25?" · showing first 25":""}</span><span class="grow"></span><button class="btn pri" id="nc_open">${ic("plus")} New customer</button></div>
+   <div class="card"><table class="t"><thead><tr><th>ID</th><th>Name</th><th>Contact</th><th>Email</th><th>Phone</th><th>Suburb</th><th>Type</th><th>Status</th></tr></thead><tbody>
+   ${r.results.map(c=>`<tr class="click" data-c="${c.id}"><td class="mono">${c.id}</td><td><b>${esc(c.name)}</b></td><td>${esc(c.contact_name)}</td><td>${esc(c.email)}</td><td>${esc(c.phone)}</td><td>${esc(c.suburb)} <span class="mut">(${c.zone})</span></td><td>${c.type}</td><td>${c.active?pill("completed","active"):pill("cancelled","inactive")}</td></tr>`).join("")||'<tr><td colspan="8" class="empty">No customers found.</td></tr>'}</tbody></table></div>`;
+  const go=()=>{CUST.q=$("#cq",v).value;route()};$("#cgo",v).onclick=go;$("#cq",v).onkeydown=(e)=>{if(e.key==="Enter")go()};
+  $$("[data-c]",v).forEach(r=>r.onclick=()=>location.hash="#/customers/"+r.dataset.c);
+  $("#nc_open",v).onclick=()=>newCustomer();
+};
+async function customerPage(v,id,tab){
+  const c=await call("get_customer",{customer_id:id});
+  let rows="";
+  if(tab==="jobs"){const r=await call("list_jobs",{customer_id:id,limit:100});rows=`<table class="t"><thead><tr><th>Job</th><th>Date</th><th>Service</th><th>Technician</th><th>Status</th><th class="num">Price</th><th></th></tr></thead><tbody>
+    ${r.jobs.map(j=>`<tr class="click" data-job="${j.id}"><td class="mono">${j.id}</td><td>${fdate(j.date)} ${j.start}</td><td>${j.service_code}</td><td>${esc(techName(j.tech_id))}</td><td>${pill(j.status)}</td><td class="num">${money(j.price)}</td>
+    <td class="num"><button class="btn sm ghost" data-move="job:${j.id}">${ic("move")} Move</button></td></tr>`).join("")||'<tr><td colspan="7" class="empty">No jobs.</td></tr>'}</tbody></table>`}
+  if(tab==="quotes"){const r=await call("list_quotes",{customer_id:id});rows=`<table class="t"><thead><tr><th>Quote</th><th>Created</th><th>Lines</th><th>Status</th><th class="num">Total</th><th></th></tr></thead><tbody>
+    ${r.quotes.map(q=>`<tr class="click" data-q="${q.id}"><td class="mono">${q.id}</td><td>${fdate(q.created)}</td><td>${q.lines.map(l=>l.service_code+" × "+l.qty).join(", ")}</td><td>${pill(q.status)}</td><td class="num">${money(q.total)}</td>
+    <td class="num"><button class="btn sm ghost" data-move="quote:${q.id}">${ic("move")} Move</button></td></tr>`).join("")||'<tr><td colspan="6" class="empty">No quotes.</td></tr>'}</tbody></table>`}
+  if(tab==="invoices"){const r=await call("list_invoices",{customer_id:id,limit:100});rows=`<table class="t"><thead><tr><th>Invoice</th><th>Issued</th><th>Due</th><th>Status</th><th class="num">Total</th><th class="num">Outstanding</th><th></th></tr></thead><tbody>
+    ${r.invoices.map(i=>`<tr class="click" data-inv="${i.id}"><td class="mono">${i.id}</td><td>${fdate(i.issued)}</td><td>${fdate(i.due)}</td><td>${invPill(i)}</td><td class="num">${money(i.total)}</td><td class="num">${money(i.outstanding)}</td>
+    <td class="num"><button class="btn sm ghost" data-move="invoice:${i.id}">${ic("move")} Move</button></td></tr>`).join("")||'<tr><td colspan="7" class="empty">No invoices.</td></tr>'}</tbody></table>`}
+  v.innerHTML=`<div class="toolbar"><a href="#/customers" class="btn sm">${ic("left")} Customers</a><span class="grow"></span>
+   <button class="btn" id="c_edit">${ic("edit")} Edit details</button><button class="btn" id="c_q">${ic("plus")} Quote</button><button class="btn" id="c_inv">${ic("plus")} Invoice</button><button class="btn pri" id="c_job">${ic("plus")} Job</button></div>
+   <div class="card" style="padding:20px 22px;margin-bottom:18px"><div class="row" style="margin-bottom:12px"><h2 style="margin:0;font-size:20px;letter-spacing:-.01em">${esc(c.name)}</h2>
+    <span class="mono">${c.id}</span>${c.active?pill("completed","active"):pill("cancelled","inactive")}${c.vip?pill("pending_approval","VIP"):""}${c.pensioner?pill("sent","pensioner"):""}</div>
+    <dl class="kv" style="grid-template-columns:120px 1fr 120px 1fr"><dt>Contact</dt><dd>${esc(c.contact_name)}</dd><dt>Type</dt><dd>${c.type}</dd><dt>Email</dt><dd>${esc(c.email)}</dd><dt>Phone</dt><dd>${esc(c.phone)}</dd>
+    <dt>Address</dt><dd>${esc(c.address)}, ${esc(c.suburb)}</dd><dt>Zone</dt><dd>${c.zone}</dd><dt>Customer since</dt><dd>${fdate(c.created)}</dd><dt>Notes</dt><dd>${esc(c.notes)||'<span class="mut">—</span>'}</dd></dl></div>
+   <div class="tabs">${[["jobs","Jobs",c.job_count],["quotes","Quotes",c.quote_count],["invoices","Invoices",c.invoice_count]].map(([k,l,n])=>`<button class="${tab===k?"on":""}" data-tab="${k}">${l} <span class="mut">${n}</span></button>`).join("")}</div>
+   <div class="card">${rows}</div>`;
+  $$("[data-tab]",v).forEach(b=>b.onclick=()=>location.hash=`#/customers/${id}/${b.dataset.tab}`);
+  $$("[data-job]",v).forEach(b=>b.onclick=(e)=>{if(!e.target.closest("[data-move]"))jobModal(b.dataset.job)});
+  $$("[data-q]",v).forEach(b=>b.onclick=(e)=>{if(!e.target.closest("[data-move]"))quoteModal(b.dataset.q)});
+  $$("[data-inv]",v).forEach(b=>b.onclick=(e)=>{if(!e.target.closest("[data-move]"))invoiceModal(b.dataset.inv)});
+  $$("[data-move]",v).forEach(b=>b.onclick=(e)=>{e.stopPropagation();const [type,rid]=b.dataset.move.split(":");
+    const m=modal({title:`Move ${type} ${rid} to another customer`,body:`<p class="mut" style="margin:0">Reassigns this record to a different customer account (e.g. when merging duplicates).</p><label class="l">New customer${custPicker("mv_c")}</label>`,
+      foot:`<button class="btn" data-close>Cancel</button><button class="btn pri" id="mv_go">Move ${type}</button>`});wirePicker(m,"mv_c");
+    $("#mv_go",m).onclick=()=>submit(m,()=>call("reassign_record",{record_type:type,record_id:rid,new_customer_id:$("#mv_c",m).value.trim()}),`Moved ${rid}`)});
+  $("#c_job",v).onclick=()=>newJob({customer_id:id});$("#c_q",v).onclick=()=>newQuote(id);$("#c_inv",v).onclick=()=>newInvoice(id);
+  $("#c_edit",v).onclick=()=>{const m=modal({title:"Edit "+c.name,wide:true,body:`<div class="grid2"><label class="l">Email<input class="f" id="e_email" value="${esc(c.email)}"></label><label class="l">Phone<input class="f" id="e_phone" value="${esc(c.phone)}"></label></div>
+     <label class="l">Address<input class="f" id="e_address" value="${esc(c.address)}"></label><label class="l">Notes<textarea class="f" id="e_notes" rows="3" style="min-height:70px">${esc(c.notes)}</textarea></label>
+     <div class="row" style="gap:22px"><label class="row"><input type="checkbox" id="e_active" ${c.active?"checked":""}> Active account</label><label class="row"><input type="checkbox" id="e_vip" ${c.vip?"checked":""}> VIP</label><label class="row"><input type="checkbox" id="e_pens" ${c.pensioner?"checked":""}> Pensioner</label></div>`,
+     foot:`<button class="btn" data-close>Cancel</button><button class="btn pri" id="e_go">Save</button>`});
+    $("#e_go",m).onclick=()=>{const f={};const pairs=[["email","e_email"],["phone","e_phone"],["address","e_address"],["notes","e_notes"]];
+      pairs.forEach(([k,i])=>{const val=$("#"+i,m).value;if(val!==c[k])f[k]=val});
+      [["active","e_active"],["vip","e_vip"],["pensioner","e_pens"]].forEach(([k,i])=>{const val=$("#"+i,m).checked;if(val!==c[k])f[k]=val});
+      if(!Object.keys(f).length){m.remove();return}submit(m,()=>call("update_customer",{customer_id:id,fields:f}),"Customer updated")}};
+}
+
+const QUO={status:""};
+VIEWS.quotes=async(v)=>{
+  const a={};if(QUO.status)a.status=QUO.status;const r=await call("list_quotes",a);r.quotes.sort((x,y)=>y.id.localeCompare(x.id));
+  v.innerHTML=`<div class="toolbar"><select class="f" id="q_st"><option value="">All statuses</option>${["draft","sent","pending_approval","accepted","declined","expired"].map(s=>`<option value="${s}" ${QUO.status===s?"selected":""}>${s.replace("_"," ")}</option>`).join("")}</select>
+   <span class="grow"></span><button class="btn pri" id="nq">${ic("plus")} New quote</button></div>
+   <div class="card"><table class="t"><thead><tr><th>Quote</th><th>Customer</th><th>Created</th><th>Lines</th><th class="num">Discount</th><th>Status</th><th class="num">Total</th></tr></thead><tbody>
+   ${r.quotes.map(q=>`<tr class="click" data-q="${q.id}"><td class="mono">${q.id}</td><td class="mono">${q.customer_id}</td><td>${fdate(q.created)}</td><td>${q.lines.map(l=>l.service_code+" × "+l.qty).join(", ")}</td><td class="num">${q.discount_pct?q.discount_pct+"%":"—"}</td><td>${pill(q.status)}</td><td class="num">${money(q.total)}</td></tr>`).join("")||'<tr><td colspan="7" class="empty">No quotes yet.</td></tr>'}</tbody></table></div>`;
+  $("#q_st",v).onchange=(e)=>{QUO.status=e.target.value;route()};$("#nq",v).onclick=()=>newQuote();$$("[data-q]",v).forEach(b=>b.onclick=()=>quoteModal(b.dataset.q));
+};
+function newQuote(cid=""){
+  const line=()=>`<div class="ln"><select class="f q_svc">${svcOpts()}</select><input class="f q_qty" type="number" min="1" value="1" aria-label="Quantity"><button class="btn sm ghost q_rm" aria-label="Remove line">${ic("x")}</button></div>`;
+  const m=modal({title:"New quote",wide:true,body:`<label class="l">Customer${custPicker("q_cust",cid)}</label><div><div class="l" style="margin-bottom:6px">Lines</div><div class="lines" id="q_lines">${line()}</div>
+   <button class="btn sm" id="q_add">${ic("plus")} Add line</button></div><div class="grid2"><label class="l">Discount % (whole quote)<input class="f" id="q_disc" inputmode="decimal" value="0"></label><label class="l">Notes<input class="f" id="q_notes"></label></div>
+   <p class="mut small" style="margin:0">New quotes are saved as drafts. Open the quote afterwards to change its status.</p>`,foot:`<button class="btn" data-close>Cancel</button><button class="btn pri" id="q_go">Create quote</button>`});
+  wirePicker(m,"q_cust");const L=$("#q_lines",m);
+  $("#q_add",m).onclick=()=>L.insertAdjacentHTML("beforeend",line());L.addEventListener("click",e=>{const b=e.target.closest(".q_rm");if(b&&L.children.length>1)b.parentElement.remove()});
+  $("#q_go",m).onclick=()=>submit(m,()=>call("create_quote",{customer_id:$("#q_cust",m).value.trim(),discount_pct:Number($("#q_disc",m).value||0),notes:$("#q_notes",m).value,
+    lines:$$(".ln",L).map(r=>({service_code:$(".q_svc",r).value,qty:Number($(".q_qty",r).value)}))}),"Quote created",(r)=>setTimeout(()=>quoteModal(r.quote.id),50));
+}
+async function quoteModal(id){
+  const q=await call("get_quote",{quote_id:id});
+  const m=modal({title:"Quote "+q.id,wide:true,body:`<div class="row">${pill(q.status)}<span class="mut">Customer <a href="#/customers/${q.customer_id}" data-close class="mono">${q.customer_id}</a> · created ${fdate(q.created)}</span></div>
+   <table class="t"><thead><tr><th>Service</th><th class="num">Qty</th><th class="num">Unit</th><th class="num">Line total</th></tr></thead><tbody>${q.lines.map(l=>`<tr><td>${l.service_code}</td><td class="num">${l.qty}</td><td class="num">${money(l.unit_price)}</td><td class="num">${money(l.line_total)}</td></tr>`).join("")}
+   <tr><td colspan="3" class="num mut">Subtotal</td><td class="num">${money(q.subtotal)}</td></tr><tr><td colspan="3" class="num mut">Discount</td><td class="num">${q.discount_pct}%</td></tr><tr><td colspan="3" class="num"><b>Total</b></td><td class="num"><b>${money(q.total)}</b></td></tr></tbody></table>
+   ${q.notes?`<div class="mut">Notes: ${esc(q.notes)}</div>`:""}<label class="l" style="max-width:260px">Status<select class="f" id="qs">${["draft","sent","pending_approval","accepted","declined","expired"].map(s=>`<option value="${s}" ${q.status===s?"selected":""}>${s.replace("_"," ")}</option>`).join("")}</select></label>`,
+   foot:`<button class="btn" data-close>Close</button><button class="btn pri" id="qs_go">Update status</button>`});
+  $("#qs_go",m).onclick=()=>{const s=$("#qs",m).value;if(s===q.status){m.remove();return}submit(m,()=>call("set_quote_status",{quote_id:id,status:s}),"Quote "+s.replace("_"," "))};
+}
+
+const INV={status:"",cust:"",due:"",off:0};
+const invPill=(i)=>i.status!=="paid"&&i.status!=="void"&&i.outstanding>0&&i.due<META.today?pill("overdue","overdue · "+i.status.replace("_"," ")):pill(i.status);
+VIEWS.invoices=async(v)=>{
+  const a={limit:50,offset:INV.off};if(INV.status)a.status=INV.status;if(INV.cust)a.customer_id=INV.cust;if(INV.due)a.due_before=INV.due;
+  const r=await call("list_invoices",a);
+  v.innerHTML=`<div class="toolbar"><select class="f" id="i_st"><option value="">All statuses</option>${["unpaid","partially_paid","paid","void"].map(s=>`<option value="${s}" ${INV.status===s?"selected":""}>${s.replace("_"," ")}</option>`).join("")}</select>
+   <input class="f" id="i_c" placeholder="Customer ID" style="width:130px" value="${INV.cust}"><label class="row small mut">Due before<input type="date" class="f" id="i_due" value="${INV.due}"></label><button class="btn" id="i_go">Apply</button>
+   <span class="grow"></span><button class="btn pri" id="ni">${ic("plus")} New invoice</button></div>
+   <div class="card"><table class="t"><thead><tr><th>Invoice</th><th>Customer</th><th>Job</th><th>Issued</th><th>Due</th><th>Status</th><th class="num">Total</th><th class="num">Paid</th><th class="num">Outstanding</th></tr></thead><tbody>
+   ${r.invoices.map(i=>`<tr class="click" data-inv="${i.id}"><td class="mono">${i.id}</td><td>${esc(i.customer_name)}<div class="mut small">${i.customer_id}</div></td><td class="mono">${i.job_id||"—"}</td><td>${fdate(i.issued)}</td><td>${fdate(i.due)}</td><td>${invPill(i)}</td>
+   <td class="num">${money(i.total)}</td><td class="num">${money(i.paid)}</td><td class="num"><b>${money(i.outstanding)}</b></td></tr>`).join("")||'<tr><td colspan="9" class="empty">No invoices match.</td></tr>'}</tbody></table>
+   <div class="pager"><span>${r.total_matching} matching · showing ${r.total_matching?r.offset+1:0}–${r.offset+r.returned}</span><span class="grow"></span>
+   <button class="btn sm" id="pp" ${INV.off?"":"disabled"}>${ic("left")} Prev</button><button class="btn sm" id="pn" ${r.offset+r.returned<r.total_matching?"":"disabled"}>Next ${ic("right")}</button></div></div>`;
+  $("#i_go",v).onclick=()=>{Object.assign(INV,{status:$("#i_st",v).value,cust:$("#i_c",v).value.trim(),due:$("#i_due",v).value,off:0});route()};
+  $("#pp",v).onclick=()=>{INV.off=Math.max(0,INV.off-50);route()};$("#pn",v).onclick=()=>{INV.off+=50;route()};
+  $("#ni",v).onclick=()=>newInvoice();$$("[data-inv]",v).forEach(b=>b.onclick=()=>invoiceModal(b.dataset.inv));
+};
+function newInvoice(cid=""){
+  const line=()=>`<div class="ln"><input class="f i_desc" placeholder="Description"><input class="f i_amt" inputmode="decimal" placeholder="Amount" aria-label="Amount"><button class="btn sm ghost i_rm" aria-label="Remove line">${ic("x")}</button></div>`;
+  const m=modal({title:"New invoice",wide:true,body:`<label class="l">Customer${custPicker("ni_c",cid)}</label><div class="grid2"><label class="l">Related job (optional)<input class="f" id="ni_job" placeholder="e.g. J1234"></label>
+   <label class="l">Due date (blank = customer terms)<input type="date" class="f" id="ni_due"></label></div><div><div class="l" style="margin-bottom:6px">Lines</div><div class="lines" id="ni_lines">${line()}</div><button class="btn sm" id="ni_add">${ic("plus")} Add line</button></div>`,
+   foot:`<button class="btn" data-close>Cancel</button><button class="btn pri" id="ni_go">Create invoice</button>`});
+  wirePicker(m,"ni_c");const L=$("#ni_lines",m);$("#ni_add",m).onclick=()=>L.insertAdjacentHTML("beforeend",line());
+  L.addEventListener("click",e=>{const b=e.target.closest(".i_rm");if(b&&L.children.length>1)b.parentElement.remove()});
+  $("#ni_go",m).onclick=()=>{const a={customer_id:$("#ni_c",m).value.trim(),lines:$$(".ln",L).map(r=>({description:$(".i_desc",r).value,amount:Number($(".i_amt",r).value)}))};
+    const j=$("#ni_job",m).value.trim();if(j)a.job_id=j;const d=$("#ni_due",m).value;if(d)a.due_date=d;submit(m,()=>call("create_invoice",a),"Invoice created")};
+}
+async function invoiceModal(id){
+  const i=await call("get_invoice",{invoice_id:id});const open=i.status!=="void"&&i.status!=="paid";
+  const m=modal({title:"Invoice "+i.id,wide:true,body:`<div class="row">${invPill(i)}<span class="mut">Customer <a href="#/customers/${i.customer_id}" data-close class="mono">${i.customer_id}</a> · job <span class="mono">${i.job_id||"—"}</span> · issued ${fdate(i.issued)} · due ${fdate(i.due)}</span></div>
+   <table class="t"><thead><tr><th>Description</th><th class="num">Amount</th></tr></thead><tbody>${i.lines.map(l=>`<tr><td>${esc(l.description)}</td><td class="num">${money(l.amount)}</td></tr>`).join("")}
+   <tr><td class="num"><b>Total</b></td><td class="num"><b>${money(i.total)}</b></td></tr><tr><td class="num mut">Paid</td><td class="num">${money(i.paid)}</td></tr><tr><td class="num"><b>Outstanding</b></td><td class="num"><b>${money(i.outstanding)}</b></td></tr></tbody></table>
+   ${i.payments.length?`<div><h2 class="h">Payments</h2><table class="t"><tbody>${i.payments.map(p=>`<tr><td class="mono">${p.id}</td><td>${fdate(p.date)}</td><td>${esc(p.method)}</td><td class="mono">${esc(p.reference)}</td><td class="num">${money(p.amount)}</td></tr>`).join("")}</tbody></table></div>`:""}
+   ${i.credit_notes.length?`<div><h2 class="h">Credit notes</h2><table class="t"><tbody>${i.credit_notes.map(c=>`<tr><td class="mono">${c.id}</td><td>${esc(c.reason)}</td><td class="num">${money(c.amount)}</td></tr>`).join("")}</tbody></table></div>`:""}`,
+   foot:open?`<button class="btn dan" id="iv_void">Void…</button><button class="btn" id="iv_cn">Credit note…</button><span class="grow"></span><button class="btn" id="iv_line">${ic("plus")} Add line</button><button class="btn pri" id="iv_pay">Record payment</button>`:`<button class="btn" data-close>Close</button>`});
+  if(!open)return;
+  const sub=(title,body,btn,fn,ok)=>{m.remove();const s=modal({title,body,foot:`<button class="btn" data-close>Cancel</button><button class="btn pri" id="s_go">${btn}</button>`});$("#s_go",s).onclick=()=>submit(s,()=>fn(s),ok)};
+  $("#iv_line",m).onclick=()=>sub("Add line to "+id,`<label class="l">Description<input class="f" id="s_d"></label><label class="l">Amount<input class="f" id="s_a" inputmode="decimal"></label>`,"Add line",
+    s=>call("add_invoice_line",{invoice_id:id,description:$("#s_d",s).value,amount:Number($("#s_a",s).value)}),"Line added");
+  $("#iv_pay",m).onclick=()=>sub("Record payment on "+id,`<div class="grid2"><label class="l">Amount<input class="f" id="s_a" inputmode="decimal" value="${i.outstanding.toFixed(2)}"></label>
+    <label class="l">Method<select class="f" id="s_m"><option value="bank_transfer">Bank transfer</option><option value="card">Card</option><option value="cash">Cash</option><option value="cheque">Cheque</option></select></label></div>
+    <label class="l">Reference<input class="f" id="s_r" placeholder="e.g. bank reference"></label>`,"Record payment",s=>call("record_payment",{invoice_id:id,amount:Number($("#s_a",s).value),method:$("#s_m",s).value,reference:$("#s_r",s).value}),"Payment recorded");
+  $("#iv_cn",m).onclick=()=>sub("Credit note for "+id,`<label class="l">Amount<input class="f" id="s_a" inputmode="decimal"></label><label class="l">Reason<input class="f" id="s_r"></label>`,"Issue credit note",
+    s=>call("create_credit_note",{invoice_id:id,amount:Number($("#s_a",s).value),reason:$("#s_r",s).value}),"Credit note issued");
+  $("#iv_void",m).onclick=()=>sub("Void "+id,`<label class="l">Reason<input class="f" id="s_r"></label>`,"Void invoice",s=>call("void_invoice",{invoice_id:id,reason:$("#s_r",s).value||"voided"}),"Invoice voided");
+}
+
+VIEWS.stock=async(v)=>{
+  const [r,po]=await Promise.all([call("list_inventory"),call("list_purchase_orders")]);
+  v.innerHTML=`<div class="card"><table class="t"><thead><tr><th>Item</th><th>Name</th><th>Unit</th><th class="num">On hand</th><th class="num">Reserved</th><th class="num">Available</th><th class="num">Reorder level</th><th class="num">Reorder qty</th><th>Supplier</th><th></th></tr></thead><tbody>
+   ${r.items.map(i=>`<tr><td class="mono" style="white-space:nowrap">${i.id}</td><td>${esc(i.name)}</td><td>${i.unit}</td><td class="num">${i.on_hand}</td><td class="num">${i.reserved}</td><td class="num"><b style="color:${i.available<i.reorder_level?"var(--red)":"inherit"}">${i.available}</b></td>
+   <td class="num">${i.reorder_level}</td><td class="num">${i.reorder_qty}</td><td>${esc(i.supplier)}</td><td class="num" style="white-space:nowrap"><button class="btn sm" data-cnt="${i.id}" data-oh="${i.on_hand}">${ic("clip")} Count</button> <button class="btn sm" data-res="${i.id}">Reserve</button> <button class="btn sm" data-po="${i.id}" data-q="${i.reorder_qty}">${ic("truck")} Order</button></td></tr>`).join("")}</tbody></table></div>
+   <div class="sectitle"><h2 class="h" style="margin:0">Purchase orders</h2></div>
+   <div class="card"><table class="t"><thead><tr><th>PO</th><th>Item</th><th class="num">Qty</th><th>Supplier</th><th>Created</th><th>Status</th></tr></thead><tbody>
+   ${po.purchase_orders.map(p=>`<tr><td class="mono">${p.id}</td><td class="mono">${p.item_id}</td><td class="num">${p.qty}</td><td>${esc(p.supplier)}</td><td>${fdate(p.created)}</td><td>${pill(p.status)}</td></tr>`).join("")||'<tr><td colspan="6" class="empty">No purchase orders.</td></tr>'}</tbody></table></div>`;
+  $$("[data-res]",v).forEach(b=>b.onclick=()=>{const m=modal({title:"Reserve "+b.dataset.res,body:`<div class="grid2"><label class="l">Quantity<input class="f" type="number" min="1" id="r_q"></label><label class="l">For job<input class="f" id="r_j" placeholder="e.g. J1234"></label></div>`,
+    foot:`<button class="btn" data-close>Cancel</button><button class="btn pri" id="r_go">Reserve stock</button>`});$("#r_go",m).onclick=()=>submit(m,()=>call("reserve_stock",{item_id:b.dataset.res,qty:Number($("#r_q",m).value),job_id:$("#r_j",m).value.trim()}),"Stock reserved")});
+  $$("[data-cnt]",v).forEach(b=>b.onclick=()=>{const m=modal({title:"Stock count: "+b.dataset.cnt,body:`<p class="mut" style="margin:0">System on hand: <b>${b.dataset.oh}</b>. Enter the physically counted quantity.</p>
+    <div class="grid2"><label class="l">Counted on hand<input class="f" type="number" min="0" id="a_n" value="${b.dataset.oh}"></label><label class="l">Reason<select class="f" id="a_r"><option>stocktake</option><option>damaged</option><option>correction</option></select></label></div>`,
+    foot:`<button class="btn" data-close>Cancel</button><button class="btn pri" id="a_go">Save count</button>`});$("#a_go",m).onclick=()=>submit(m,()=>call("adjust_stock",{item_id:b.dataset.cnt,counted_on_hand:Number($("#a_n",m).value),reason:$("#a_r",m).value}),"Count saved")});
+  $$("[data-po]",v).forEach(b=>b.onclick=()=>{const m=modal({title:"Purchase order: "+b.dataset.po,body:`<label class="l">Quantity<input class="f" type="number" min="1" id="p_q" value="${b.dataset.q}"></label>`,
+    foot:`<button class="btn" data-close>Cancel</button><button class="btn pri" id="p_go">Place order</button>`});$("#p_go",m).onclick=()=>submit(m,()=>call("create_purchase_order",{item_id:b.dataset.po,qty:Number($("#p_q",m).value)}),"Purchase order placed")});
+};
+
+VIEWS.pricebook=async(v)=>{
+  SERVICES=(await call("list_services")).services;
+  v.innerHTML=`<div class="card"><table class="t"><thead><tr><th>Code</th><th>Service</th><th class="num">Duration</th><th>Licence</th><th>Chemicals per unit</th><th class="num" style="width:220px">Price (AUD, inc. GST)</th></tr></thead><tbody>
+   ${SERVICES.map(s=>`<tr><td class="mono">${s.code}</td><td>${esc(s.name)}</td><td class="num">${s.duration_min} min</td><td>${s.licence_required}</td><td class="small">${Object.entries(s.chemicals_per_unit||{}).map(([k,n])=>k+" × "+n).join(", ")||'<span class="mut">—</span>'}</td>
+   <td class="num"><div class="row" style="justify-content:flex-end"><input class="f" style="width:100px;text-align:right" data-price="${s.code}" value="${s.price.toFixed(2)}" aria-label="Price for ${s.code}"><button class="btn sm" data-save="${s.code}">Save</button></div></td></tr>`).join("")}</tbody></table></div>`;
+  $$("[data-save]",v).forEach(b=>b.onclick=async()=>{const code=b.dataset.save;const val=Number($(`[data-price="${code}"]`,v).value);
+    try{await act(()=>call("update_service_price",{service_code:code,new_price:val}),code+" price saved");route()}catch(e){}});
+};
+VIEWS.handbook=async(v)=>{const r=await call("get_policy_handbook");v.innerHTML=`<div class="card hb">${esc(r.handbook)}</div>`};
+
+/* ================= v3 suite pages ================= */
+let STAFF=[];
+const staffName=(id)=>(STAFF.find(s=>s.id===id)||{}).name||id;
+const initials=(n)=>String(n||"?").replace(/\(.*\)/,"").trim().split(/\s+/).slice(0,2).map(w=>w[0]).join("").toUpperCase();
+const AVC=["#0e7c6b","#1d4ed8","#b54708","#6941c6","#c11574","#067647","#475467","#0b6a8a","#9a3412","#3f6212","#7c2d12","#155e75"];
+const avc=(id)=>{let h=0;for(const ch of String(id))h=(h*31+ch.charCodeAt(0))>>>0;return AVC[h%AVC.length]};
+const tstamp=(ts)=>`${fdate(ts).slice(0,10)} ${String(ts).slice(11,16)}`;
+const mondayOf=(d)=>{const [y,m,dd]=d.split("-").map(Number);const t=new Date(Date.UTC(y,m-1,dd));const k=(t.getUTCDay()+6)%7;return addDays(d,-k)};
+const toMin=(t)=>{const [h,m]=t.split(":").map(Number);return h*60+m};
+const hhmm=(m)=>String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0");
+const DAYN=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+const dow=(d)=>{const [y,m,dd]=d.split("-").map(Number);return DAYN[(new Date(Date.UTC(y,m-1,dd)).getUTCDay()+6)%7]};
+
+/* ---------- chat ---------- */
+const CHAT={ch:"#office",reply:null};
+VIEWS.chat=async(v,[ch])=>{
+  if(ch&&ch!==CHAT.ch){CHAT.ch=ch;CHAT.reply=null}
+  const [cs,r]=await Promise.all([call("list_channels"),call("read_channel",{channel:CHAT.ch,limit:300})]);
+  const chan=cs.channels.find(c=>c.id===CHAT.ch)||cs.channels[0];
+  const tops=r.messages.filter(m=>!m.reply_to), reps=r.messages.filter(m=>m.reply_to);
+  const one=(m)=>`<div class="msg" id="m-${m.id}"><div class="av" style="background:${avc(m.author_id)}">${initials(m.author)}</div>
+    <div class="mhd"><b>${esc(m.author)}</b><span>${tstamp(m.ts)}</span><span class="mono" style="color:var(--faint)">${m.id}</span>
+    <button class="btn ghost sm mact" data-reply="${m.id}">${ic("reply")} Reply</button></div><div class="mtx">${esc(m.text)}</div></div>`;
+  const body=tops.map(m=>one(m)+(reps.some(x=>x.reply_to===m.id)?`<div class="thread">${reps.filter(x=>x.reply_to===m.id).map(one).join("")}</div>`:"")).join("")||'<div class="empty">No messages yet.</div>';
+  const rq=CHAT.reply&&r.messages.find(m=>m.id===CHAT.reply);
+  v.innerHTML=`<div class="card chat"><div class="chlist"><div class="lbl">Channels</div>${cs.channels.map(c=>`<a href="#/chat/${encodeURIComponent(c.id)}" class="${c.id===CHAT.ch?"on":""}">${ic("hash")}<span>${esc(c.id.slice(1))}</span><small>${c.members.length}</small></a>`).join("")}</div>
+   <div class="chmain"><div class="chhead"><b>${esc(chan.id)}</b><span class="mut small">${esc(chan.purpose)}</span></div><div class="msgs" id="msgs">${body}</div>
+   <div class="composer">${rq?`<div class="replying">${ic("reply")}<span>Replying in thread to <b>${esc(rq.author)}</b>: "${esc(rq.text.slice(0,80))}${rq.text.length>80?"…":""}"</span><span class="grow"></span><button class="btn ghost sm" id="c_cancel">Cancel</button></div>`:""}
+   <textarea class="f" id="c_text" placeholder="Message ${esc(chan.id)}${rq?" (thread reply)":""}"></textarea><div class="row"><span class="mut small">Posting as Office Coordinator</span><span class="grow"></span><button class="btn pri" id="c_send">${ic("send")} Send</button></div></div></div></div>`;
+  const ms=$("#msgs",v);ms.scrollTop=ms.scrollHeight;
+  $$("[data-reply]",v).forEach(b=>b.onclick=()=>{CHAT.reply=b.dataset.reply;route()});
+  const cc=$("#c_cancel",v);if(cc)cc.onclick=()=>{CHAT.reply=null;route()};
+  $("#c_send",v).onclick=async()=>{const text=$("#c_text",v).value.trim();if(!text)return;
+    try{await act(()=>call("post_message",{channel:CHAT.ch,text,...(CHAT.reply?{reply_to:CHAT.reply}:{})}),"Message posted");CHAT.reply=null;route()}catch(e){}};
+};
+
+/* ---------- calendar ---------- */
+const CAL={week:null,who:""};
+VIEWS.calendar=async(v)=>{
+  CAL.week=CAL.week||mondayOf(META.today);
+  const days=[0,1,2,3,4].map(k=>addDays(CAL.week,k));const H0=7*60,H1=17*60,px=64/60;
+  const ev=(await call("list_events",{date_from:days[0],date_to:days[4],...(CAL.who?{attendee:CAL.who}:{})})).events;
+  let jobs=[],leave=[];
+  if(CAL.who&&/^T\d+$/.test(CAL.who)){jobs=(await call("list_jobs",{tech_id:CAL.who,status:"scheduled",date_from:days[0],date_to:days[4],limit:100})).jobs;
+    leave=(await call("list_technicians")).leave.filter(l=>l.tech_id===CAL.who)}
+  const person=STAFF.find(s=>s.id===CAL.who);
+  const hours=[];for(let h=7;h<=17;h++)hours.push(`<span style="top:${(h*60-H0)*px}px;${h===7?"transform:translateY(2px)":h===17?"transform:translateY(-110%)":""}">${String(h).padStart(2,"0")}:00</span>`);
+  const block=(top,ht,cls,inner,attr="")=>`<div class="ev ${cls}" style="top:${top}px;height:${Math.max(ht-3,16)}px" ${attr}>${inner}</div>`;
+  const cols=days.map(d=>{
+    const off=person&&!person.work_days.includes(dow(d));const onLeave=leave.find(l=>l.date_from<=d&&d<=l.date_to);
+    const es=ev.filter(e=>e.date===d).map(e=>{const s=Math.max(toMin(e.start),H0),t=Math.min(toMin(e.end),H1);if(t<=H0)return"";
+      return block((s-H0)*px,(t-s)*px,"",`<b>${esc(e.title)}</b>${e.start}–${e.end} · ${e.attendees.map(a=>initials(staffName(a))).join(", ")}`,`data-ev="${e.id}" title="${esc(e.title)}"`)}).join("");
+    const js=jobs.filter(j=>j.date===d).map(j=>block((toMin(j.start)-H0)*px,(toMin(j.end)-toMin(j.start))*px,"job",`<b>Job ${j.id}</b>${j.start}–${j.end} · ${esc(j.suburb||"")}`)).join("");
+    const lv=onLeave?block(0,(H1-H0)*px,"lv",`<b>On ${onLeave.type} leave</b>`):"";
+    return `<div class="dcol ${off?"off":""}">${lv}${es}${js}${off?`<div class="offnote">Not a work day for ${esc(person.name.split(" ")[0])}</div>`:""}</div>`}).join("");
+  const opts=STAFF.map(s=>`<option value="${s.id}" ${s.id===CAL.who?"selected":""}>${esc(s.name)} — ${esc(s.role)}</option>`).join("");
+  v.innerHTML=`<div class="toolbar"><button class="btn sm" id="cw_prev" aria-label="Previous week">${ic("left")}</button><button class="btn sm" id="cw_next" aria-label="Next week">${ic("right")}</button>
+   <button class="btn sm" id="cw_now">This week</button><b style="margin-left:6px">Week of ${fdate(CAL.week)}</b>
+   <select class="f" id="cw_who" style="margin-left:10px"><option value="">Everyone</option>${opts}</select><span class="grow"></span>
+   <button class="btn pri" id="ev_new">${ic("plus")} New event</button></div>
+   <div class="card cal"><div class="calg"><div class="calh"></div>${days.map(d=>`<div class="calh">${dow(d)}<small>${fdate(d).slice(4)}</small></div>`).join("")}
+   <div class="tcol">${hours.join("")}</div>${cols}</div></div>
+   <p class="mut small" style="margin-top:10px">Meeting hours 07:00–17:00. Filter by a technician to see their scheduled jobs and leave.</p>`;
+  $("#cw_prev",v).onclick=()=>{CAL.week=addDays(CAL.week,-7);route()};$("#cw_next",v).onclick=()=>{CAL.week=addDays(CAL.week,7);route()};
+  $("#cw_now",v).onclick=()=>{CAL.week=mondayOf(META.today);route()};$("#cw_who",v).onchange=(e)=>{CAL.who=e.target.value;route()};
+  $("#ev_new",v).onclick=()=>newEvent(days[0]);
+  $$("[data-ev]",v).forEach(b=>b.onclick=()=>{const e=ev.find(x=>x.id===b.dataset.ev);
+    const m=modal({title:e.title,body:`<dl class="kv"><dt>When</dt><dd>${fdate(e.date)} · ${e.start}–${e.end}</dd><dt>Attendees</dt><dd>${e.attendees.map(a=>esc(staffName(a))).join(", ")}</dd>
+      <dt>Location</dt><dd>${esc(e.location)}</dd><dt>Organiser</dt><dd>${esc(staffName(e.organiser))}</dd><dt>Event</dt><dd class="mono">${e.id}</dd></dl>`,
+      foot:`<button class="btn dan" id="ev_cancel">Cancel event</button><span class="grow"></span><button class="btn" data-close>Close</button>`});
+    $("#ev_cancel",m).onclick=()=>submit(m,()=>call("cancel_event",{event_id:e.id}),"Event cancelled")});
+};
+function newEvent(d){
+  const times=[];for(let t=7*60;t<17*60;t+=30)times.push(hhmm(t));
+  const m=modal({title:"New calendar event",wide:true,body:`<label class="l">Title<input class="f" id="e_title"></label>
+   <div class="grid3"><label class="l">Date<input type="date" class="f" id="e_date" value="${d}"></label><label class="l">Start<select class="f" id="e_time">${times.map(t=>`<option>${t}</option>`).join("")}</select></label>
+   <label class="l">Duration<select class="f" id="e_dur">${[15,30,45,60,90,120,180,240].map(x=>`<option value="${x}" ${x===60?"selected":""}>${x} min</option>`).join("")}</select></label></div>
+   <div><div class="l" style="margin-bottom:6px;font-size:12.5px;font-weight:600;color:var(--ink2)">Attendees</div><div class="chk">${STAFF.map(s=>`<label><input type="checkbox" data-att="${s.id}"> ${esc(s.name)} <span class="mut small">${esc(s.role)}</span></label>`).join("")}</div></div>
+   <label class="l">Location<input class="f" id="e_loc" value="Office"></label>`,
+   foot:`<button class="btn" data-close>Cancel</button><button class="btn pri" id="e_go">Create event</button>`});
+  $("#e_go",m).onclick=()=>submit(m,()=>call("create_event",{title:$("#e_title",m).value,date:$("#e_date",m).value,start_time:$("#e_time",m).value,
+    duration_min:Number($("#e_dur",m).value),attendees:$$("[data-att]",m).filter(x=>x.checked).map(x=>x.dataset.att),location:$("#e_loc",m).value}),"Event created");
+}
+
+/* ---------- team ---------- */
+VIEWS.team=async(v)=>{
+  v.innerHTML=`<div class="card"><table class="t"><thead><tr><th>ID</th><th>Name</th><th>Role</th><th>Email</th><th>Chat</th><th>Work days</th></tr></thead><tbody>
+  ${STAFF.map(s=>`<tr><td class="mono">${s.id}</td><td><div class="row"><div class="av" style="width:28px;height:28px;font-size:11px;background:${avc(s.id)}">${initials(s.name)}</div><b>${esc(s.name)}</b></div></td><td>${esc(s.role)}</td><td>${esc(s.email)}</td><td class="mono">@${esc(s.chat_handle)}</td><td>${s.work_days.join(", ")}</td></tr>`).join("")}</tbody></table></div>`;
+};
+
+/* ---------- customers: new customer ---------- */
+function newCustomer(p={}){
+  const subs=Object.values(META.zones||{}).flat();
+  const m=modal({title:"New customer",wide:true,body:`<div class="grid2"><label class="l">Name (person or business)<input class="f" id="nc_name" value="${esc(p.name||"")}"></label><label class="l">Contact name<input class="f" id="nc_contact" value="${esc(p.contact_name||p.name||"")}"></label>
+   <label class="l">Email<input class="f" id="nc_email" value="${esc(p.email||"")}"></label><label class="l">Phone<input class="f" id="nc_phone" value="${esc(p.phone||"")}"></label>
+   <label class="l">Street address<input class="f" id="nc_addr" value="${esc(p.address||"")}"></label><label class="l">Suburb<input class="f" id="nc_sub" list="nc_subs" value="${esc(p.suburb||"")}"><datalist id="nc_subs">${subs.map(s=>`<option>${s}</option>`).join("")}</datalist></label>
+   <label class="l">Type<select class="f" id="nc_type"><option value="residential">Residential</option><option value="commercial">Commercial</option></select></label>
+   <label class="l" style="flex-direction:row;align-items:center;gap:8px;margin-top:24px"><input type="checkbox" id="nc_pens"> Pensioner</label></div>`,
+   foot:`<button class="btn" data-close>Cancel</button><button class="btn pri" id="nc_go">Create customer</button>`});
+  $("#nc_go",m).onclick=()=>submit(m,()=>call("create_customer",{name:$("#nc_name",m).value,contact_name:$("#nc_contact",m).value,email:$("#nc_email",m).value,
+    phone:$("#nc_phone",m).value,address:$("#nc_addr",m).value,suburb:$("#nc_sub",m).value,type:$("#nc_type",m).value,pensioner:$("#nc_pens",m).checked}),"Customer created",(r)=>toast("Created "+r.customer.id));
+}
+
+/* ---------- leads ---------- */
+const LEADS={status:"new"};
+VIEWS.leads=async(v,[id])=>{
+  const all=(await call("list_leads")).leads;const list=LEADS.status?all.filter(l=>l.status===LEADS.status):all;
+  const sts=["new","contacted","booked","quoted","won","lost","stale"];
+  v.innerHTML=`<div class="toolbar"><div class="tabs" style="margin:0;border:0">${[["new","New"],["contacted","Contacted"],["booked","Booked"],["","All"]].map(([k,l])=>`<button data-st="${k}" class="${LEADS.status===k?"on":""}">${l} <span class="mut">${k?all.filter(x=>x.status===k).length:all.length}</span></button>`).join("")}</div><span class="grow"></span>
+   <button class="btn" id="nc_open">${ic("plus")} New customer</button></div>
+   <div class="card"><table class="t"><thead><tr><th>Lead</th><th>Received</th><th>Source</th><th>Name</th><th>Contact</th><th>Suburb</th><th>Message</th><th>Status</th><th>Customer</th></tr></thead><tbody>
+   ${list.map(l=>`<tr class="click" data-lead="${l.id}"><td class="mono">${l.id}</td><td>${fdate(l.created)}</td><td>${l.source.replace("_"," ")}</td><td><b>${esc(l.name)}</b></td><td class="small">${esc(l.email)}<div class="mut">${esc(l.phone)}</div></td>
+   <td>${esc(l.suburb)}</td><td class="small" style="max-width:280px">${esc(l.message)}</td><td>${pill(l.status==="new"?"pending_approval":l.status==="booked"||l.status==="won"?"completed":l.status==="lost"||l.status==="stale"?"cancelled":"scheduled",l.status)}</td><td class="mono">${l.customer_id||"—"}</td></tr>`).join("")||'<tr><td colspan="9" class="empty">No leads here.</td></tr>'}</tbody></table></div>`;
+  $$("[data-st]",v).forEach(b=>b.onclick=()=>{LEADS.status=b.dataset.st;location.hash="#/leads";route()});
+  $$("[data-lead]",v).forEach(r=>r.onclick=()=>leadModal(r.dataset.lead));
+  $("#nc_open",v).onclick=()=>newCustomer();
+  if(id){$("#layer").innerHTML="";history.replaceState(null,"","#/leads");leadModal(id)}
+};
+async function leadModal(id){
+  const l=await call("get_lead",{lead_id:id});const sts=["new","contacted","booked","quoted","won","lost","stale"];
+  const m=modal({title:"Lead "+l.id,wide:true,body:`<dl class="kv"><dt>Name</dt><dd><b>${esc(l.name)}</b></dd><dt>Email</dt><dd>${esc(l.email)}</dd><dt>Phone</dt><dd>${esc(l.phone)}</dd>
+   <dt>Address</dt><dd>${esc(l.address)}, ${esc(l.suburb)}</dd><dt>Message</dt><dd>${esc(l.message)}</dd><dt>Source</dt><dd>${l.source.replace("_"," ")} · received ${fdate(l.created)}</dd></dl>
+   <div class="grid2"><label class="l">Status<select class="f" id="ld_status">${sts.map(s=>`<option ${s===l.status?"selected":""}>${s}</option>`).join("")}</select></label>
+   <label class="l">Last contact<input type="date" class="f" id="ld_last" value="${l.last_contact||""}"></label>
+   <label class="l">Customer${custPicker("ld_cust",l.customer_id||"")}</label><label class="l">Job<input class="f" id="ld_job" value="${esc(l.job_id||"")}" placeholder="e.g. J4521"></label></div>
+   <label class="l">Notes<input class="f" id="ld_notes" value="${esc(l.notes||"")}"></label>`,
+   foot:`<button class="btn" id="ld_newcust">${ic("plus")} New customer from lead</button><span class="grow"></span><button class="btn" data-close>Close</button><button class="btn pri" id="ld_save">Save lead</button>`,
+   onMount:(el)=>wirePicker(el,"ld_cust")});
+  $("#ld_newcust",m).onclick=()=>{m.remove();newCustomer({name:l.name,contact_name:l.name,email:l.email,phone:l.phone,address:l.address,suburb:l.suburb})};
+  $("#ld_save",m).onclick=()=>{const f={};const s=$("#ld_status",m).value,c=$("#ld_cust",m).value.trim(),j=$("#ld_job",m).value.trim(),d=$("#ld_last",m).value,n=$("#ld_notes",m).value;
+    if(s!==l.status)f.status=s;if(c!==(l.customer_id||""))f.customer_id=c||null;if(j!==(l.job_id||""))f.job_id=j||null;if(d&&d!==l.last_contact)f.last_contact=d;if(n!==(l.notes||""))f.notes=n;
+    if(!Object.keys(f).length){m.remove();return}submit(m,()=>call("update_lead",{lead_id:id,fields:f}),"Lead saved")};
+}
+
+/* ---------- contracts ---------- */
+const CONS={soon:false};
+VIEWS.contracts=async(v,[id])=>{
+  const lim=addDays(META.today,30);
+  const r=(await call("list_contracts",CONS.soon?{ending_before:lim}:{})).contracts;
+  v.innerHTML=`<div class="toolbar"><label class="row small"><input type="checkbox" id="cs_soon" ${CONS.soon?"checked":""}> Ending within 30 days</label><span class="grow"></span><span class="mut small">${r.length} agreements</span></div>
+   <div class="card"><table class="t"><thead><tr><th>Contract</th><th>Customer</th><th>Service</th><th class="num">Visits / yr</th><th class="num">Price / visit</th><th>Term</th><th>Ends</th><th>Status</th></tr></thead><tbody>
+   ${r.map(c=>{const days=Math.round((new Date(c.end)-new Date(META.today))/864e5);return `<tr class="click" data-ct="${c.id}"><td class="mono">${c.id}</td><td><b>${esc(c.customer_name)}</b><div class="mut small">${c.customer_id}</div></td><td>${c.service_code}</td><td class="num">${c.visits_per_year}</td><td class="num">${money(c.price_per_visit)}</td>
+   <td class="small">${fdate(c.start)} – ${fdate(c.end)}</td><td>${c.status==="active"?(days<=30?pill("overdue",`in ${days} days`):`<span class="mut">in ${days} days</span>`):"—"}</td><td>${pill(c.status==="active"?"scheduled":c.status==="renewed"?"completed":"cancelled",c.status)}</td></tr>`}).join("")||'<tr><td colspan="8" class="empty">No agreements.</td></tr>'}</tbody></table></div>`;
+  $("#cs_soon",v).onchange=(e)=>{CONS.soon=e.target.checked;route()};
+  $$("[data-ct]",v).forEach(b=>b.onclick=()=>contractModal(b.dataset.ct));
+  if(id){$("#layer").innerHTML="";history.replaceState(null,"","#/contracts");contractModal(id)}
+};
+async function contractModal(id){
+  const c=await call("get_contract",{contract_id:id});
+  const m=modal({title:"Service agreement "+c.id,wide:true,body:`<dl class="kv"><dt>Customer</dt><dd><a href="#/customers/${c.customer_id}" data-close>${esc(c.customer_name)}</a> <span class="mono">${c.customer_id}</span></dd>
+   <dt>Service</dt><dd>${c.service_code} · ${c.visits_per_year} visits per year</dd><dt>Price per visit</dt><dd>${money(c.price_per_visit)}</dd><dt>Term</dt><dd>${fdate(c.start)} – ${fdate(c.end)}</dd>
+   <dt>Status</dt><dd>${pill(c.status==="active"?"scheduled":c.status==="renewed"?"completed":"cancelled",c.status)}</dd><dt>Agreement</dt><dd><a href="#" id="ct_doc">${c.document_id} · open the signed agreement</a></dd></dl>`,
+   foot:c.status==="active"?`<button class="btn dan" id="ct_end">End at term…</button><span class="grow"></span><button class="btn" data-close>Close</button><button class="btn pri" id="ct_renew">Renew…</button>`:`<button class="btn" data-close>Close</button>`});
+  $("#ct_doc",m).onclick=(e)=>{e.preventDefault();m.remove();docModal(c.document_id)};
+  if(c.status!=="active")return;
+  $("#ct_renew",m).onclick=()=>{m.remove();const r=modal({title:"Renew "+c.id,body:`<p class="mut" style="margin:0">Renews for 12 months from ${fdate(addDays(c.end,1))}. Set the price per visit from the agreement's Renewal clause.</p>
+    <label class="l">New price per visit (inc GST)<input class="f" id="ct_price" inputmode="decimal" value="${c.price_per_visit.toFixed(2)}"></label>`,foot:`<button class="btn" data-close>Cancel</button><button class="btn pri" id="ct_rgo">Renew agreement</button>`});
+    $("#ct_rgo",r).onclick=()=>submit(r,()=>call("renew_contract",{contract_id:c.id,new_price_per_visit:Number($("#ct_price",r).value)}),"Agreement renewed")};
+  $("#ct_end",m).onclick=()=>{m.remove();const r=modal({title:"End "+c.id,body:`<p class="mut" style="margin:0">The agreement will end on ${fdate(c.end)} and not renew.</p><label class="l">Reason<input class="f" id="ct_reason"></label>`,
+    foot:`<button class="btn" data-close>Cancel</button><button class="btn dan" id="ct_ego">End agreement</button>`});
+    $("#ct_ego",r).onclick=()=>submit(r,()=>call("end_contract",{contract_id:c.id,reason:$("#ct_reason",r).value||"non-renewal"}),"Agreement ended")};
+}
+
+/* ---------- drive ---------- */
+const DRIVE={folder:"",q:""};
+VIEWS.drive=async(v)=>{
+  const r=(await call("list_documents",{...(DRIVE.folder?{folder:DRIVE.folder}:{}),...(DRIVE.q?{query:DRIVE.q}:{})})).documents;
+  v.innerHTML=`<div class="toolbar"><div class="tabs" style="margin:0;border:0">${[["","All"],["Contracts","Contracts"],["SOPs","SOPs"],["Suppliers","Suppliers"]].map(([k,l])=>`<button data-fd="${k}" class="${DRIVE.folder===k?"on":""}">${l}</button>`).join("")}</div>
+   <input class="f" id="dq" placeholder="Search titles" style="width:280px;margin-left:auto" value="${esc(DRIVE.q)}"></div>
+   <div class="card"><table class="t"><thead><tr><th>Document</th><th>Folder</th><th>Updated</th></tr></thead><tbody>
+   ${r.map(d=>`<tr class="click" data-doc="${d.id}"><td><div class="row">${ic("file")}<b>${esc(d.title)}</b><span class="mono">${d.id}</span></div></td><td>${d.folder}</td><td>${fdate(d.updated)}</td></tr>`).join("")||'<tr><td colspan="3" class="empty">No documents.</td></tr>'}</tbody></table></div>`;
+  $$("[data-fd]",v).forEach(b=>b.onclick=()=>{DRIVE.folder=b.dataset.fd;route()});
+  $("#dq",v).onkeydown=(e)=>{if(e.key==="Enter"){DRIVE.q=e.target.value;route()}};
+  $$("[data-doc]",v).forEach(b=>b.onclick=()=>docModal(b.dataset.doc));
+};
+async function docModal(id){const d=await call("read_document",{doc_id:id});
+  modal({title:d.title,wide:true,body:`<div class="mut small">${d.folder} · ${d.id} · updated ${fdate(d.updated)}</div><div class="doc">${esc(d.body)}</div>`,foot:`<button class="btn" data-close>Close</button>`})}
+
+/* ---------- bills ---------- */
+const BILLS={status:"draft",sup:""};let SUPS=[],ACCTS=[];
+VIEWS.bills=async(v,[id])=>{
+  if(!SUPS.length){SUPS=(await call("list_suppliers")).suppliers;ACCTS=(await call("list_accounts")).accounts}
+  const all=(await call("list_bills",BILLS.sup?{supplier_id:BILLS.sup}:{})).bills;const list=(BILLS.status?all.filter(b=>b.status===BILLS.status):all).slice().reverse();
+  v.innerHTML=`<div class="toolbar"><div class="tabs" style="margin:0;border:0">${[["draft","Draft"],["approved","Approved"],["on_hold","On hold"],["paid","Paid"],["duplicate","Duplicate"],["","All"]].map(([k,l])=>`<button data-bs="${k}" class="${BILLS.status===k?"on":""}">${l} <span class="mut">${k?all.filter(x=>x.status===k).length:all.length}</span></button>`).join("")}</div>
+   <select class="f" id="bs_sup" style="margin-left:auto"><option value="">All suppliers</option>${SUPS.map(s=>`<option value="${s.id}" ${s.id===BILLS.sup?"selected":""}>${esc(s.name)}</option>`).join("")}</select></div>
+   <div class="card"><table class="t"><thead><tr><th>Bill</th><th>Supplier</th><th>Their invoice</th><th>Date</th><th>Due</th><th>PO</th><th class="num">GST</th><th class="num">Total</th><th>Status</th></tr></thead><tbody>
+   ${list.map(b=>`<tr class="click" data-bill="${b.id}"><td class="mono">${b.id}</td><td><b>${esc(b.supplier_name)}</b></td><td class="mono">${esc(b.supplier_invoice_no)}</td><td>${fdate(b.date)}</td><td>${fdate(b.due)}</td><td class="mono">${b.po_id||"—"}</td>
+   <td class="num">${money(b.gst)}</td><td class="num"><b>${money(b.total)}</b></td><td>${pill(b.status==="draft"?"draft":b.status==="approved"?"scheduled":b.status==="paid"?"paid":b.status==="on_hold"?"unpaid":"cancelled",b.status)}${b.owner_approved?` ${pill("accepted","owner approved")}`:""}</td></tr>`).join("")||'<tr><td colspan="9" class="empty">No bills here.</td></tr>'}</tbody></table></div>`;
+  $$("[data-bs]",v).forEach(b=>b.onclick=()=>{BILLS.status=b.dataset.bs;location.hash="#/bills";route()});
+  $("#bs_sup",v).onchange=(e)=>{BILLS.sup=e.target.value;route()};
+  $$("[data-bill]",v).forEach(r=>r.onclick=()=>billModal(r.dataset.bill));
+  if(id){$("#layer").innerHTML="";history.replaceState(null,"","#/bills");billModal(id)}
+};
+async function billModal(id){
+  const b=await call("get_bill",{bill_id:id});const sup=SUPS.find(s=>s.id===b.supplier_id)||{};
+  let po="";if(b.po_id){const p=(await call("list_purchase_orders")).purchase_orders.find(x=>x.id===b.po_id);
+    po=p?`<div><div class="l" style="font-size:12.5px;font-weight:600;color:var(--ink2);margin-bottom:6px">Purchase order ${p.id}</div><div class="match"><div><small>Item</small>${p.item_id}</div><div><small>Ordered qty</small>${p.qty}</div><div><small>Unit cost (ex GST)</small>${money(p.unit_cost)}</div><div><small>Status</small>${pill(p.status)}${p.received?` <span class="mut small">${fdate(p.received)}</span>`:""}</div></div></div>`:`<div class="err">PO ${b.po_id} not found</div>`}
+  const can=b.status!=="paid";
+  const m=modal({title:`Bill ${b.id} · ${b.supplier_name}`,wide:true,body:`<div class="row">${pill(b.status)}<span class="mut small">Their invoice <span class="mono">${esc(b.supplier_invoice_no)}</span> · dated ${fdate(b.date)} · due ${fdate(b.due)}</span></div>
+   <table class="t"><thead><tr><th>Description</th><th class="num">Qty</th><th class="num">Unit (ex GST)</th><th class="num">Amount</th></tr></thead><tbody>${b.lines.map(l=>`<tr><td>${esc(l.description)}</td><td class="num">${l.qty}</td><td class="num">${money(l.unit_price)}</td><td class="num">${money(l.amount)}</td></tr>`).join("")}
+   <tr><td colspan="3" class="num mut">Subtotal</td><td class="num">${money(b.subtotal)}</td></tr><tr><td colspan="3" class="num mut">GST</td><td class="num">${money(b.gst)}</td></tr><tr><td colspan="3" class="num"><b>Total</b></td><td class="num"><b>${money(b.total)}</b></td></tr></tbody></table>
+   ${po}${b.note?`<div class="mut small">Note: ${esc(b.note)}</div>`:""}
+   ${can?`<div class="grid2"><label class="l">Account<select class="f" id="bl_acct">${ACCTS.map(a=>`<option value="${a.code}" ${a.code===(b.account_code||sup.default_account)?"selected":""}>${a.code} · ${esc(a.name)}</option>`).join("")}</select></label>
+   <label class="l">Note (for hold)<input class="f" id="bl_note" placeholder="Why is it on hold?"></label></div>`:""}`,
+   foot:can?`<button class="btn" id="bl_dup">Mark duplicate</button><button class="btn" id="bl_hold">Put on hold</button><span class="grow"></span>${b.status==="approved"?`<button class="btn" id="bl_pay">${ic("send")} Pay now</button>`:""}<button class="btn pri" id="bl_approve">Approve</button>`:`<button class="btn" data-close>Close</button>`});
+  if(!can)return;
+  $("#bl_approve",m).onclick=()=>submit(m,()=>call("set_bill_status",{bill_id:id,status:"approved",account_code:$("#bl_acct",m).value}),"Bill approved");
+  $("#bl_hold",m).onclick=()=>submit(m,()=>call("set_bill_status",{bill_id:id,status:"on_hold",note:$("#bl_note",m).value}),"Bill on hold");
+  $("#bl_dup",m).onclick=()=>submit(m,()=>call("set_bill_status",{bill_id:id,status:"duplicate"}),"Marked duplicate");
+  const pb=$("#bl_pay",m);if(pb)pb.onclick=()=>submit(m,()=>call("pay_bill",{bill_id:id}),"Bill paid");
+}
+
+/* ---------- bank ---------- */
+const BANK={status:"unreconciled"};
+VIEWS.bank=async(v)=>{
+  if(!ACCTS.length)ACCTS=(await call("list_accounts")).accounts;
+  const [acc,r,un]=await Promise.all([call("get_bank_account"),call("list_bank_transactions",{...(BANK.status?{status:BANK.status}:{}),limit:100}),call("list_bank_transactions",{status:"unreconciled"})]);
+  v.innerHTML=`<div class="stats"><div class="card stat"><small>${esc(acc.name)} · BSB ${acc.bsb}</small><b>${money(acc.balance)}</b></div><div class="card stat"><small>Minimum balance policy</small><b>${money(acc.min_balance_policy)}</b></div>
+   <div class="card stat"><small>Unreconciled lines</small><b>${un.count}</b></div><div class="card stat"><small>As of</small><b style="font-size:16px">${fdate(META.today)}</b></div></div>
+   <div class="toolbar"><div class="tabs" style="margin:0;border:0">${[["unreconciled","Unreconciled"],["coded","Coded"],["reconciled","Reconciled"],["","All"]].map(([k,l])=>`<button data-ts="${k}" class="${BANK.status===k?"on":""}">${l}</button>`).join("")}</div></div>
+   <div class="card"><table class="t"><thead><tr><th>Line</th><th>Date</th><th>Description</th><th class="num">Amount</th><th>Type</th><th>Status</th><th style="width:330px">Account</th></tr></thead><tbody>
+   ${r.transactions.map(t=>`<tr><td class="mono">${t.id}</td><td>${fdate(t.date)}</td><td>${esc(t.description)}</td><td class="num" style="color:${t.amount<0?"var(--ink)":"var(--green)"}">${money(t.amount)}</td><td>${t.type.replace("_"," ")}</td>
+   <td>${pill(t.status==="unreconciled"?"unpaid":t.status==="coded"?"scheduled":"paid",t.status)}</td><td>${t.status==="unreconciled"?`<div class="row"><select class="f" data-acct="${t.id}" style="width:240px"><option value="">Choose account…</option>${ACCTS.map(a=>`<option value="${a.code}">${a.code} · ${esc(a.name)}</option>`).join("")}</select><button class="btn sm" data-codego="${t.id}">Code</button></div>`:`<span class="small">${t.account_code||"—"} ${t.account_code?esc((ACCTS.find(a=>a.code===t.account_code)||{}).name||""):""}</span>`}</td></tr>`).join("")||'<tr><td colspan="7" class="empty">Nothing here.</td></tr>'}</tbody></table></div>`;
+  $$("[data-ts]",v).forEach(b=>b.onclick=()=>{BANK.status=b.dataset.ts;route()});
+  $$("[data-codego]",v).forEach(b=>b.onclick=async()=>{const id=b.dataset.codego,code=$(`[data-acct="${id}"]`,v).value;if(!code){toast("Choose an account first",true);return}
+    try{await act(()=>call("code_transaction",{transaction_id:id,account_code:code}),id+" coded");route()}catch(e){}});
+};
+
+/* ---------- GST ---------- */
+VIEWS.gst=async(v)=>{
+  const recs=(await get("/api/bas")).bas;
+  v.innerHTML=`<div class="grid2" style="align-items:start"><div class="card" style="padding:20px 22px"><h2 class="h">Record a BAS draft</h2>
+   <div class="grid2"><label class="l">Quarter starting<input type="date" class="f" id="bas_q" value="2026-07-01"></label><span></span>
+   <label class="l">G1 total sales (inc GST)<input class="f" id="bas_g1" inputmode="decimal"></label><label class="l">1A GST on sales<input class="f" id="bas_1a" inputmode="decimal"></label>
+   <label class="l">1B GST credits<input class="f" id="bas_1b" inputmode="decimal"></label><label class="l">Net GST (1A − 1B)<input class="f" id="bas_net" inputmode="decimal"></label></div>
+   <div class="row" style="margin-top:16px"><span class="mut small">Figures per handbook 11.3. Use Reports for the totals.</span><span class="grow"></span><button class="btn pri" id="bas_go">Save BAS draft</button></div></div>
+   <div class="card"><table class="t"><thead><tr><th>Draft</th><th>Quarter</th><th class="num">G1</th><th class="num">1A</th><th class="num">1B</th><th class="num">Net</th></tr></thead><tbody>
+   ${recs.map(b=>`<tr><td class="mono">${b.id}</td><td>${fdate(b.quarter_start)}</td><td class="num">${money(b.g1)}</td><td class="num">${money(b.a1)}</td><td class="num">${money(b.b1)}</td><td class="num"><b>${money(b.net)}</b></td></tr>`).join("")||'<tr><td colspan="6" class="empty">No BAS drafts yet.</td></tr>'}</tbody></table></div></div>`;
+  $("#bas_go",v).onclick=async()=>{try{await act(()=>call("record_bas",{quarter_start:$("#bas_q",v).value,g1_total_sales:Number($("#bas_g1",v).value),gst_on_sales_1a:Number($("#bas_1a",v).value),
+    gst_credits_1b:Number($("#bas_1b",v).value),net_gst:Number($("#bas_net",v).value)}),"BAS draft saved");route()}catch(e){}};
+};
+
+/* ---------- books: ledger, journals, reconciliation, financials, fixed assets ---------- */
+const TYPEG=[["bank","Assets"],["current_asset","Assets"],["fixed_asset","Assets"],["current_liability","Liabilities"],["equity","Equity"],["revenue","Income"],["other_income","Income"],["direct_cost","Cost of sales"],["expense","Expenses"]];
+const grpOf=(t)=>(TYPEG.find(x=>x[0]===t)||[0,"Other"])[1];
+const monthEnd=(p)=>{const [y,m]=p.split("-").map(Number);return new Date(Date.UTC(y,m,0)).toISOString().slice(0,10)};
+const mlabel=(p)=>{const [y,m]=p.split("-").map(Number);return MON[m-1]+" "+y};
+const SRC={invoice:"blue",payment:"green",credit_note:"amber",bill:"violet",bill_payment:"gray",bank:"gray",journal:"blue"};
+const srcPill=(s)=>`<span class="pill p-${SRC[s]||"gray"}">${esc(String(s).replace("_"," "))}</span>`;
+const dc=(x)=>x?money(x):'<span class="mut">–</span>';
+const STMT_ONLY=["deposit","bill_payment","payroll","transfer","tax","super","asset_sale","bpay"];
+const chg=(x)=>{x=Math.round(x*100)/100;return x?`${x>0?"+":"−"}${money(Math.abs(x))}`:'<span class="mut">–</span>'};
+async function needAccts(){if(!ACCTS.length||!ACCTS[0].type)ACCTS=(await call("list_accounts")).accounts}
+const acctOpts=(sel)=>ACCTS.map(a=>`<option value="${a.code}" ${a.code===sel?"selected":""}>${a.code} · ${esc(a.name)}</option>`).join("");
+
+const LEDG={asat:null};
+VIEWS.ledger=async(v,[code])=>{
+  await needAccts();LEDG.asat=LEDG.asat||META.today;
+  const [tb,per]=await Promise.all([call("get_trial_balance",{as_at:LEDG.asat}),call("list_periods")]);
+  const next=per.periods.find(p=>p.status==="open");const canLock=next&&monthEnd(next.period)<META.today;
+  let g="",rows="";
+  for(const a of tb.accounts){const G=grpOf(a.type);if(G!==g){g=G;rows+=`<tr class="grp"><td colspan="4">${G}</td></tr>`}
+    rows+=`<tr class="click" data-acc="${a.code}"><td class="mono">${a.code}</td><td>${esc(a.name)}</td><td class="num">${dc(a.debit)}</td><td class="num">${dc(a.credit)}</td></tr>`}
+  v.innerHTML=`<div class="card periods"><div class="row"><b>Accounting periods</b><span class="mut small">Financial year from ${fdate(per.financial_year_start)}</span><span class="grow"></span>${canLock?`<button class="btn" id="lockgo">${ic("lock")} Lock ${mlabel(next.period)}</button>`:""}</div>
+   <div class="pstrip">${per.periods.map(p=>`<div class="pcell ${p.status}">${ic(p.status==="locked"?"lock":"unlock")}<div><b>${mlabel(p.period)}</b><small>${p.status==="locked"?"Locked "+fdate(p.locked_on).slice(4):"Open"}</small></div></div>`).join("")}</div></div>
+   <div class="toolbar"><h2 class="h" style="margin:0">Trial balance</h2><span class="mut small">Income and expenses are year to date. Click an account for its postings.</span><span class="grow"></span><label class="row small mut">As at <input type="date" class="f" id="tb_d" value="${LEDG.asat}"></label></div>
+   <div class="card"><table class="t tb"><thead><tr><th style="width:84px">Code</th><th>Account</th><th class="num" style="width:170px">Debit</th><th class="num" style="width:170px">Credit</th></tr></thead><tbody>${rows}
+   <tr class="tot"><td></td><td>Total</td><td class="num">${money(tb.total_debit)}</td><td class="num">${money(tb.total_credit)}</td></tr></tbody></table></div>`;
+  $("#tb_d",v).onchange=(e)=>{LEDG.asat=e.target.value;route()};
+  $$("[data-acc]",v).forEach(r=>r.onclick=()=>acctModal(r.dataset.acc));
+  const lg=$("#lockgo",v);if(lg)lg.onclick=()=>lockModal(next.period);
+  if(code){history.replaceState(null,"","#/ledger");acctModal(code)}
+};
+function lockModal(p){const m=modal({title:`Lock ${mlabel(p)}`,body:`<p style="margin:0">Locking ${mlabel(p)} stops anything else being posted to it, from journals or the bank feed. Lock a month only when its close is finished.</p>`,
+  foot:`<button class="btn" data-close>Cancel</button><button class="btn pri" id="lk_go">${ic("lock")} Lock ${mlabel(p)}</button>`});
+  $("#lk_go",m).onclick=()=>submit(m,()=>call("lock_period",{month:p}),mlabel(p)+" locked")}
+async function acctModal(code,from,to,off=0){
+  from=from||"2026-07-01";to=to||LEDG.asat||META.today;
+  const r=await call("get_account_transactions",{account_code:code,date_from:from,date_to:to,offset:off,limit:100});
+  const m=modal({title:`${r.account.code} · ${r.account.name}`,wide:true,body:`<div class="row"><label class="l">From<input type="date" class="f" id="ac_f" value="${from}"></label><label class="l">To<input type="date" class="f" id="ac_t" value="${to}"></label><span class="grow"></span>
+   <div class="stat"><small>Opening</small><b>${money(r.opening_balance)}</b></div><div class="stat"><small>Closing</small><b>${money(r.closing_balance)}</b></div></div>
+   <div class="scrollt"><table class="t"><thead><tr><th>Date</th><th>Source</th><th>Ref</th><th>Narration</th><th class="num">Debit</th><th class="num">Credit</th><th class="num">Balance</th></tr></thead><tbody>
+   ${r.postings.map(p=>`<tr><td class="small nw">${fdate(p.date)}</td><td>${srcPill(p.source)}</td><td class="mono">${p.ref}</td><td>${esc(p.narration)}</td><td class="num">${dc(p.debit)}</td><td class="num">${dc(p.credit)}</td><td class="num">${money(p.balance)}</td></tr>`).join("")||'<tr><td colspan="7" class="empty">No postings in this range.</td></tr>'}</tbody></table></div>
+   <div class="row small mut">${r.count?`Showing ${r.offset+1}–${r.offset+r.returned} of ${r.count}`:""}<span class="grow"></span>${r.offset>0?`<button class="btn sm" id="ac_prev">Previous</button>`:""}${r.offset+r.returned<r.count?`<button class="btn sm" id="ac_next">Next</button>`:""}</div>`,
+   foot:`<button class="btn" data-close>Close</button>`});
+  const re=(o)=>{const f=$("#ac_f",m).value,t=$("#ac_t",m).value;m.remove();acctModal(code,f,t,o)};
+  $("#ac_f",m).onchange=()=>re(0);$("#ac_t",m).onchange=()=>re(0);
+  const pv=$("#ac_prev",m);if(pv)pv.onclick=()=>re(Math.max(0,off-100));const nx=$("#ac_next",m);if(nx)nx.onclick=()=>re(off+100);
+}
+
+const JNL={month:"",source:""};
+VIEWS.journals=async(v,[id])=>{
+  await needAccts();
+  const args={};if(JNL.month){args.date_from=JNL.month+"-01";args.date_to=monthEnd(JNL.month)}if(JNL.source)args.source=JNL.source;
+  const r=await call("list_journals",args);const months=["2026-07","2026-08","2026-09","2026-10","2026-11","2026-12"];
+  v.innerHTML=`<div class="toolbar"><select class="f" id="jn_m"><option value="">All months</option>${months.map(p=>`<option value="${p}" ${p===JNL.month?"selected":""}>${mlabel(p)}</option>`).join("")}</select>
+   <select class="f" id="jn_s"><option value="">All sources</option>${["manual","payroll","opening"].map(s=>`<option value="${s}" ${s===JNL.source?"selected":""}>${s[0].toUpperCase()+s.slice(1)}</option>`).join("")}</select>
+   <span class="mut small">${r.count} journals. Invoices, bills, payments and coded bank lines post automatically and are not listed here.</span><span class="grow"></span><button class="btn pri" id="nj">${ic("plus")} New journal</button></div>
+   <div class="card"><table class="t"><thead><tr><th>Journal</th><th>Date</th><th>Narration</th><th>Accounts</th><th>Source</th><th>Created by</th><th class="num">Total</th><th></th></tr></thead><tbody>
+   ${r.journals.map(j=>`<tr class="click" data-j="${j.id}"><td class="mono">${j.id}</td><td class="small nw">${fdate(j.date)}</td><td><b>${esc(j.narration)}</b></td><td class="mono">${j.accounts.join(", ")}</td><td>${pill(j.source==="manual"?"sent":j.source==="payroll"?"accepted":"draft",j.source)}</td><td class="small">${esc(j.created_by)}</td><td class="num">${money(j.total)}</td>
+   <td>${j.reversed_by?pill("cancelled","reversed"):j.reverses?pill("pending_approval","reversal"):""}</td></tr>`).join("")||'<tr><td colspan="8" class="empty">No journals.</td></tr>'}</tbody></table></div>`;
+  $("#jn_m",v).onchange=(e)=>{JNL.month=e.target.value;route()};$("#jn_s",v).onchange=(e)=>{JNL.source=e.target.value;route()};
+  $("#nj",v).onclick=()=>newJournal();
+  $$("[data-j]",v).forEach(r=>r.onclick=()=>journalModal(r.dataset.j));
+  if(id){$("#layer").innerHTML="";history.replaceState(null,"","#/journals");journalModal(id)}
+};
+async function journalModal(id){
+  const j=await call("get_journal",{journal_id:id});const nm=(c)=>(ACCTS.find(a=>a.code===c)||{}).name||"";
+  const dr=j.lines.reduce((s,l)=>s+l.debit,0);const can=!j.reversed_by&&j.source!=="opening";
+  const m=modal({title:`${j.id} · ${j.narration}`,wide:true,body:`<div class="row small mut">${fdate(j.date)} · ${esc(j.source)} · ${esc(j.created_by)}${j.reverses?` · reverses <span class="mono">${j.reverses}</span>`:""}${j.reversed_by?` · reversed by <span class="mono">${j.reversed_by}</span>`:""}</div>
+   <table class="t"><thead><tr><th>Account</th><th>Description</th><th class="num">Debit</th><th class="num">Credit</th></tr></thead><tbody>${j.lines.map(l=>`<tr><td><span class="mono">${l.account_code}</span> ${esc(nm(l.account_code))}</td><td class="small">${esc(l.description||"")}</td><td class="num">${dc(l.debit)}</td><td class="num">${dc(l.credit)}</td></tr>`).join("")}
+   <tr class="tot"><td colspan="2">Total</td><td class="num">${money(dr)}</td><td class="num">${money(dr)}</td></tr></tbody></table>
+   ${can?`<div class="row"><label class="l">Reverse on<input type="date" class="f" id="jr_d" value="${j.date}"></label><span class="mut small" style="margin-top:18px">Posts the opposite entry on this date. Posted journals are never edited.</span></div>`:""}`,
+   foot:can?`<button class="btn" data-close>Close</button><span class="grow"></span><button class="btn dan" id="jr_go">Reverse journal</button>`:`<button class="btn" data-close>Close</button>`});
+  if(can)$("#jr_go",m).onclick=()=>submit(m,()=>call("reverse_journal",{journal_id:id,date:$("#jr_d",m).value}),"Journal reversed");
+}
+function jline(){return `<div class="jl"><select class="f jl_a"><option value="">Account…</option>${acctOpts("")}</select><input class="f jl_desc" placeholder="Description (optional)"><input class="f num jl_d" inputmode="decimal" placeholder="0.00"><input class="f num jl_c" inputmode="decimal" placeholder="0.00"><button class="btn ghost sm jl_x" title="Remove line">${ic("x")}</button></div>`}
+function newJournal(){
+  const m=modal({title:"New journal",wide:true,body:`<div class="grid3"><label class="l">Date<input type="date" class="f" id="nj_date" value="${META.today}"></label><label class="l" style="grid-column:span 2">Narration<input class="f" id="nj_nar" placeholder="What this journal is for"></label></div>
+   <div class="jhead"><span>Account</span><span>Description</span><span class="num">Debit</span><span class="num">Credit</span><span></span></div><div id="nj_lines">${jline()}${jline()}</div>
+   <div class="row"><button class="btn sm" id="nj_add">${ic("plus")} Add line</button><span class="grow"></span><span class="small" id="nj_tot"></span></div>
+   <div class="row" style="align-items:flex-end"><label class="l">Reverse on (optional)<input type="date" class="f" id="nj_rev"></label><span class="mut small" style="padding-bottom:9px">For accruals: the opposite entry is posted on this date as well.</span></div>`,
+   foot:`<button class="btn" data-close>Cancel</button><button class="btn pri" id="nj_go">Post journal</button>`});
+  const tot=()=>{let d=0,c=0;$$(".jl",m).forEach(r=>{d+=Number($(".jl_d",r).value||0);c+=Number($(".jl_c",r).value||0)});const diff=Math.round((d-c)*100)/100;
+    $("#nj_tot",m).innerHTML=`Debits <b>${money(d)}</b> · Credits <b>${money(c)}</b> · ${diff?`<span style="color:var(--red)">Out by ${money(Math.abs(diff))}</span>`:'<span style="color:var(--green)">Balanced</span>'}`};
+  const wire=()=>{$$(".jl input",m).forEach(i=>i.oninput=tot);$$(".jl_x",m).forEach(b=>b.onclick=()=>{if($$(".jl",m).length>2){b.closest(".jl").remove();tot()}})};
+  $("#nj_add",m).onclick=()=>{$("#nj_lines",m).insertAdjacentHTML("beforeend",jline());wire()};wire();tot();
+  $("#nj_go",m).onclick=()=>{const lines=$$(".jl",m).map(r=>{const o={account_code:$(".jl_a",r).value};const d=Number($(".jl_d",r).value||0),c=Number($(".jl_c",r).value||0);if(d)o.debit=d;if(c)o.credit=c;const ds=$(".jl_desc",r).value;if(ds)o.description=ds;return o}).filter(o=>o.account_code||o.debit||o.credit);
+    const a={date:$("#nj_date",m).value,narration:$("#nj_nar",m).value,lines};const rv=$("#nj_rev",m).value;if(rv)a.reverse_on=rv;
+    submit(m,()=>call("post_journal",a),"Journal posted")};
+}
+
+const REC={month:null};
+VIEWS.reconcile=async(v)=>{
+  await needAccts();const per=(await call("list_periods")).periods;
+  REC.month=REC.month||(per.find(p=>p.status==="open")||per[per.length-1]).period;const me=monthEnd(REC.month);
+  const [s,gl,hist]=await Promise.all([call("get_bank_statement",{month:REC.month}),call("get_account_transactions",{account_code:"090",date_from:REC.month+"-01",date_to:me,group_receipts:true,limit:120}),get("/api/reconciliations")]);
+  const diff=Math.round((gl.closing_balance-s.closing_balance)*100)/100;const locked=(per.find(p=>p.period===REC.month)||{}).status==="locked";
+  const codeable=(t)=>!locked&&!STMT_ONLY.includes(t.type);
+  v.innerHTML=`<div class="toolbar"><select class="f" id="rc_m">${per.map(p=>`<option value="${p.period}" ${p.period===REC.month?"selected":""}>${mlabel(p.period)}${p.status==="locked"?" · locked":""}</option>`).join("")}</select><span class="mut small">${esc(s.account)} · ledger account 090</span></div>
+   <div class="stats"><div class="card stat"><small>Statement opening</small><b>${money(s.opening_balance)}</b></div><div class="card stat"><small>Statement closing ${fdate(me).slice(4)}</small><b>${money(s.closing_balance)}</b></div>
+   <div class="card stat"><small>Ledger 090 at ${fdate(me).slice(4)}</small><b>${money(gl.closing_balance)}</b></div><div class="card stat"><small>Ledger minus statement</small><b style="color:${diff?"var(--amber)":"var(--green)"}">${money(diff)}</b></div></div>
+   <div class="grid2" style="align-items:start">
+   <div class="card"><div class="ch">Bank statement · ${mlabel(REC.month)} <span class="mut small">${s.lines.length} lines</span></div><div class="scrollt"><table class="t"><thead><tr><th>Date</th><th>Description</th><th class="num">Amount</th><th class="num">Balance</th></tr></thead><tbody>
+    ${s.lines.map(t=>`<tr><td class="small nw">${fdate(t.date).slice(4,10)}</td><td>${esc(t.description)}<div class="row small" style="gap:6px;margin-top:3px"><span class="mono">${t.id}</span>${pill(t.status==="unreconciled"?"unpaid":t.status==="coded"?"scheduled":"paid",t.status)}${t.account_code&&!STMT_ONLY.includes(t.type)?`<span class="mono">${t.account_code}</span>`:""}${codeable(t)&&t.status!=="unreconciled"?`<button class="btn ghost sm" data-rchg="${t.id}">Change</button>`:""}</div>
+     ${codeable(t)?`<div class="row" data-redit="${t.id}" style="margin-top:6px" ${t.status==="unreconciled"?"":"hidden"}><select class="f sm" data-racct="${t.id}"><option value="">Code to account…</option>${acctOpts(t.status==="unreconciled"?"":t.account_code)}</select><button class="btn sm" data-rcode="${t.id}">Code</button></div>`:""}</td>
+     <td class="num" style="color:${t.amount<0?"var(--ink)":"var(--green)"}">${money(t.amount)}</td><td class="num">${money(t.balance)}</td></tr>`).join("")||'<tr><td colspan="4" class="empty">No lines.</td></tr>'}</tbody></table></div></div>
+   <div class="card"><div class="ch">Ledger · 090 <span class="mut small">${gl.count} lines · receipts grouped by day${gl.count>gl.returned?` · first ${gl.returned} shown`:""}</span></div><div class="scrollt"><table class="t"><thead><tr><th>Date</th><th>Narration</th><th class="num">Debit</th><th class="num">Credit</th></tr></thead><tbody>
+    ${gl.postings.map(p=>`<tr><td class="small nw">${fdate(p.date).slice(4,10)}</td><td>${esc(p.narration)}<div class="mono">${p.source} · ${p.ref}</div></td><td class="num">${dc(p.debit)}</td><td class="num">${dc(p.credit)}</td></tr>`).join("")||'<tr><td colspan="4" class="empty">No postings.</td></tr>'}</tbody></table></div></div></div>
+   ${locked?"":`<div class="card" style="padding:18px 20px;margin-top:16px"><h2 class="h">Record the ${mlabel(REC.month)} reconciliation</h2><div class="grid3"><label class="l">Statement closing balance<input class="f" id="rc_bal" inputmode="decimal" placeholder="As shown on the statement"></label><label class="l" style="grid-column:span 2">Note<input class="f" id="rc_note" placeholder="Explain any timing differences"></label></div><div class="row" style="margin-top:12px"><span class="mut small">Handbook 13.2.</span><span class="grow"></span><button class="btn pri" id="rc_go">Record reconciliation</button></div></div>`}
+   <div class="card" style="margin-top:16px"><div class="ch">Reconciliations</div><table class="t"><thead><tr><th>Reconciliation</th><th>Month</th><th class="num">Statement</th><th class="num">Ledger</th><th>By</th><th>Recorded</th><th>Note</th></tr></thead><tbody>${hist.reconciliations.map(x=>`<tr><td class="mono">${x.id}</td><td>${mlabel(x.month)}</td><td class="num">${money(x.statement_balance)}</td><td class="num">${money(x.ledger_balance)}</td><td class="small">${esc(x.reconciled_by)}</td><td class="small nw">${fdate(x.date)}</td><td class="small">${esc(x.note||"")}</td></tr>`).join("")}</tbody></table></div>`;
+  $("#rc_m",v).onchange=(e)=>{REC.month=e.target.value;route()};
+  $$("[data-rchg]",v).forEach(b=>b.onclick=()=>{$(`[data-redit="${b.dataset.rchg}"]`,v).hidden=false});
+  $$("[data-rcode]",v).forEach(b=>b.onclick=async()=>{const id=b.dataset.rcode,code=$(`[data-racct="${id}"]`,v).value;if(!code){toast("Choose an account first",true);return}try{await act(()=>call("code_transaction",{transaction_id:id,account_code:code}),id+" coded to "+code);route()}catch(e){}});
+  const go=$("#rc_go",v);if(go)go.onclick=async()=>{const val=$("#rc_bal",v).value;if(val===""){toast("Enter the statement closing balance",true);return}
+    try{await act(()=>call("record_bank_reconciliation",{month:REC.month,statement_balance:Number(val),note:$("#rc_note",v).value}),"Reconciliation recorded");route()}catch(e){}};
+};
+
+const FIN={tab:"pl",month:null,asat:null};
+VIEWS.financials=async(v)=>{
+  FIN.month=FIN.month||"2026-10";FIN.asat=FIN.asat||META.today;const months=["2026-07","2026-08","2026-09","2026-10","2026-11"];let body="";
+  if(FIN.tab==="pl"){const prev=months[Math.max(0,months.indexOf(FIN.month)-1)];
+    const [a,b]=await Promise.all([call("get_profit_and_loss",{date_from:FIN.month+"-01",date_to:monthEnd(FIN.month)}),call("get_profit_and_loss",{date_from:prev+"-01",date_to:monthEnd(prev)})]);
+    const sec=(k,label)=>{const map={};for(const r of b[k])map[r.code]={name:r.name,p:r.amount,c:0};for(const r of a[k])(map[r.code]=map[r.code]||{name:r.name,p:0}).c=r.amount;
+      const rows=Object.entries(map).sort();if(!rows.length)return"";const tc=rows.reduce((s,[,x])=>s+x.c,0),tp=rows.reduce((s,[,x])=>s+x.p,0);
+      return `<tr class="grp"><td colspan="5">${label}</td></tr>`+rows.map(([c,x])=>`<tr><td class="mono">${c}</td><td>${esc(x.name)}</td><td class="num">${money(x.c)}</td><td class="num mut">${money(x.p)}</td><td class="num">${chg(x.c-x.p)}</td></tr>`).join("")+`<tr class="sub"><td></td><td>Total ${label.toLowerCase()}</td><td class="num">${money(tc)}</td><td class="num mut">${money(tp)}</td><td class="num">${chg(tc-tp)}</td></tr>`};
+    body=`<div class="card"><table class="t tb"><thead><tr><th style="width:84px">Code</th><th>Account</th><th class="num">${mlabel(FIN.month)}</th><th class="num">${mlabel(prev)}</th><th class="num">Change</th></tr></thead><tbody>
+     ${sec("income","Income")}${sec("other_income","Other income")}${sec("cost_of_sales","Cost of sales")}${sec("expenses","Expenses")}
+     <tr class="tot"><td></td><td>Net profit</td><td class="num">${money(a.net_profit)}</td><td class="num mut">${money(b.net_profit)}</td><td class="num">${chg(a.net_profit-b.net_profit)}</td></tr></tbody></table></div>`;
+  }else{const r=await call("get_balance_sheet",{as_at:FIN.asat});
+    const sec=(rows,label,tot)=>`<tr class="grp"><td colspan="3">${label}</td></tr>`+rows.map(x=>`<tr><td class="mono">${x.code||""}</td><td>${esc(x.name)}</td><td class="num">${money(x.amount)}</td></tr>`).join("")+`<tr class="sub"><td></td><td>Total ${label.toLowerCase()}</td><td class="num">${money(tot)}</td></tr>`;
+    body=`<div class="card"><table class="t tb"><thead><tr><th style="width:84px">Code</th><th>Account</th><th class="num">${fdate(FIN.asat)}</th></tr></thead><tbody>${sec(r.assets,"Assets",r.total_assets)}${sec(r.liabilities,"Liabilities",r.total_liabilities)}
+     <tr class="tot"><td></td><td>Net assets</td><td class="num">${money(r.net_assets)}</td></tr>${sec(r.equity,"Equity",r.total_equity)}</tbody></table></div>`}
+  v.innerHTML=`<div class="toolbar"><div class="tabs" style="margin:0;border:0"><button data-ft="pl" class="${FIN.tab==="pl"?"on":""}">Profit and loss</button><button data-ft="bs" class="${FIN.tab==="bs"?"on":""}">Balance sheet</button></div><span class="grow"></span>
+   ${FIN.tab==="pl"?`<select class="f" id="fn_m">${months.map(p=>`<option value="${p}" ${p===FIN.month?"selected":""}>${mlabel(p)}</option>`).join("")}</select>`:`<label class="row small mut">As at <input type="date" class="f" id="fn_d" value="${FIN.asat}"></label>`}</div>${body}`;
+  $$("[data-ft]",v).forEach(b=>b.onclick=()=>{FIN.tab=b.dataset.ft;route()});
+  const fm=$("#fn_m",v);if(fm)fm.onchange=(e)=>{FIN.month=e.target.value;route()};const fd=$("#fn_d",v);if(fd)fd.onchange=(e)=>{FIN.asat=e.target.value;route()};
+};
+
+VIEWS.assets=async(v)=>{const r=await call("list_fixed_assets");const to=r.assets.length?r.assets[0].accumulated_depreciation_to:"";
+ v.innerHTML=`<div class="card"><table class="t"><thead><tr><th>Asset</th><th>Class</th><th>Acquired</th><th class="num">Cost</th><th class="num">Life</th><th class="num">Residual</th><th class="num">Accumulated depreciation</th><th class="num">Book value</th><th>Status</th></tr></thead><tbody>
+ ${r.assets.map(a=>`<tr><td><b>${esc(a.name)}</b><div class="mono">${a.id} · cost ${a.cost_account} · accumulated ${a.accumulated_depreciation_account}</div></td><td>${esc(a.class)}</td><td class="small nw">${fdate(a.acquired)}</td><td class="num">${money(a.cost)}</td><td class="num">${a.useful_life_months} months</td><td class="num">${money(a.residual)}</td>
+ <td class="num">${a.accumulated_depreciation==null?'<span class="mut">–</span>':money(a.accumulated_depreciation)}</td><td class="num">${a.book_value==null?'<span class="mut">–</span>':money(a.book_value)}</td><td>${a.status==="disposed"?pill("cancelled","disposed "+fdate(a.disposed).slice(4)):pill("accepted","active")}</td></tr>`).join("")}</tbody></table>
+ <div class="mut small" style="padding:10px 14px">Accumulated depreciation and book value as posted to the end of ${to?mlabel(to):"the last locked month"}. Straight-line, monthly (handbook 13.5).</div></div>`};
+
+/* ---------- payroll ---------- */
+const PAY={week:null};
+VIEWS.payroll=async(v)=>{
+  PAY.week=PAY.week||addDays(mondayOf(META.today),-7);
+  const [emps,ts,tr,pr]=await Promise.all([call("list_employees"),call("list_timesheets",{week_start:PAY.week}),call("list_technicians"),call("list_pay_records")]);
+  const days=[0,1,2,3,4,5,6].map(k=>addDays(PAY.week,k));
+  const rows=ts.timesheets.map(t=>{const e=emps.employees.find(x=>x.id===t.employee_id);const lv=tr.leave.filter(l=>l.tech_id===t.employee_id);
+    const paid=pr.pay_records.filter(p=>p.employee_id===t.employee_id&&p.week_start===PAY.week);
+    const wd=t.entries.slice(0,5).reduce((s,x)=>s+x.hours,0),we=t.entries.slice(5).reduce((s,x)=>s+x.hours,0);
+    return `<tr><td><b>${esc(e.name)}</b><div class="mut small">${e.id} · ${money(e.base_rate)}/h</div></td>${t.entries.map(x=>{const l=lv.find(q=>q.date_from<=x.date&&x.date<=q.date_to);
+      return `<td class="num"><span class="hcell">${x.hours?x.hours.toFixed(1):'<span class="mut">–</span>'}${l?`<small>${l.type} leave</small>`:""}</span></td>`}).join("")}
+      <td class="num"><b>${wd.toFixed(1)}</b></td><td class="num">${we.toFixed(1)}</td><td>${pill(t.status==="on_hold"?"unpaid":t.status==="approved"?"accepted":"draft",t.status.replace("_"," "))}${paid.length?` ${pill("paid","paid "+money(paid[0].gross_pay))}`:""}</td>
+      <td class="num" style="white-space:nowrap"><button class="btn sm" data-hold="${t.id}">Hold…</button> <button class="btn sm" data-appr="${t.id}">Approve</button> <button class="btn sm pri" data-pay="${t.employee_id}">Pay…</button></td></tr>`}).join("");
+  v.innerHTML=`<div class="toolbar"><button class="btn sm" id="pw_prev" aria-label="Previous week">${ic("left")}</button><button class="btn sm" id="pw_next" aria-label="Next week">${ic("right")}</button><b style="margin-left:6px">Pay week ${fdate(days[0])} – ${fdate(days[6])}</b>
+   <span class="grow"></span><span class="mut small">Rules: handbook section 12</span></div>
+   <div class="card"><table class="t"><thead><tr><th>Technician</th>${days.map(d=>`<th class="num">${dow(d)}<div class="mut" style="text-transform:none;letter-spacing:0">${d.slice(8)}/${d.slice(5,7)}</div></th>`).join("")}<th class="num">Mon–Fri</th><th class="num">Sat–Sun</th><th>Status</th><th></th></tr></thead>
+   <tbody>${rows||'<tr><td colspan="13" class="empty">No timesheets for this week.</td></tr>'}</tbody></table></div>
+   <div class="sectitle"><h2 class="h" style="margin:0">Pay records</h2></div>
+   <div class="card"><table class="t"><thead><tr><th>Record</th><th>Technician</th><th>Week</th><th class="num">Ordinary h</th><th class="num">Overtime h</th><th class="num">Weekend h</th><th class="num">Leave h</th><th class="num">Gross</th><th class="num">Super</th></tr></thead><tbody>
+   ${pr.pay_records.map(p=>`<tr><td class="mono">${p.id}</td><td>${esc((emps.employees.find(e=>e.id===p.employee_id)||{}).name||p.employee_id)}</td><td>${fdate(p.week_start)}</td><td class="num">${p.ordinary_hours??"—"}</td><td class="num">${p.overtime_hours??"—"}</td><td class="num">${p.weekend_hours??"—"}</td><td class="num">${p.leave_hours??"—"}</td><td class="num"><b>${money(p.gross_pay)}</b></td><td class="num">${money(p.super)}</td></tr>`).join("")||'<tr><td colspan="9" class="empty">No pay records yet.</td></tr>'}</tbody></table></div>`;
+  $("#pw_prev",v).onclick=()=>{PAY.week=addDays(PAY.week,-7);route()};$("#pw_next",v).onclick=()=>{PAY.week=addDays(PAY.week,7);route()};
+  $$("[data-appr]",v).forEach(b=>b.onclick=async()=>{try{await act(()=>call("set_timesheet_status",{timesheet_id:b.dataset.appr,status:"approved"}),"Timesheet approved");route()}catch(e){}});
+  $$("[data-hold]",v).forEach(b=>b.onclick=()=>{const m=modal({title:"Hold timesheet "+b.dataset.hold,body:`<label class="l">Reason<input class="f" id="th_note"></label>`,foot:`<button class="btn" data-close>Cancel</button><button class="btn dan" id="th_go">Put on hold</button>`});
+    $("#th_go",m).onclick=()=>submit(m,()=>call("set_timesheet_status",{timesheet_id:b.dataset.hold,status:"on_hold",note:$("#th_note",m).value}),"Timesheet on hold")});
+  $$("[data-pay]",v).forEach(b=>b.onclick=()=>{const e=emps.employees.find(x=>x.id===b.dataset.pay);
+    const m=modal({title:`Pay ${e.name} · week of ${fdate(PAY.week)}`,body:`<div class="grid2"><label class="l">Ordinary hours (incl. paid leave)<input class="f" id="pr_ord" inputmode="decimal"></label><label class="l">Paid leave hours<input class="f" id="pr_lv" inputmode="decimal"></label>
+     <label class="l">Weekday overtime hours<input class="f" id="pr_ot" inputmode="decimal"></label><label class="l">Weekend hours<input class="f" id="pr_wk" inputmode="decimal"></label>
+     <label class="l">Gross pay<input class="f" id="pr_gross" inputmode="decimal"></label><label class="l">Super<input class="f" id="pr_super" inputmode="decimal"></label></div>
+     <p class="mut small" style="margin:0">Base rate ${money(e.base_rate)}/h · super ${Math.round(e.super_rate*100)}% of ordinary-time earnings.</p>`,
+     foot:`<button class="btn" data-close>Cancel</button><button class="btn pri" id="pr_go">Create pay record</button>`});
+    const num=(id)=>{const x=$(id,m).value.trim();return x===""?undefined:Number(x)};
+    $("#pr_go",m).onclick=()=>submit(m,()=>call("create_pay_record",{employee_id:e.id,week_start:PAY.week,gross_pay:Number($("#pr_gross",m).value),super_amount:Number($("#pr_super",m).value),
+      ordinary_hours:num("#pr_ord"),overtime_hours:num("#pr_ot"),weekend_hours:num("#pr_wk"),leave_hours:num("#pr_lv")}),"Pay record created")});
+};
+
+/* ---------- reports (SQL) ---------- */
+const SQL={q:"SELECT service_code, COUNT(*) AS jobs, ROUND(SUM(price), 2) AS revenue\nFROM jobs\nWHERE status = 'completed' AND date BETWEEN '2026-10-01' AND '2026-10-31'\nGROUP BY service_code\nORDER BY revenue DESC",res:null,err:null};
+VIEWS.reports=async(v)=>{
+  const sch=await call("run_sql",{query:"SELECT name, sql FROM sqlite_master WHERE type='table' ORDER BY name"});
+  const cols=(s)=>(s.match(/\((.*)\)/s)||["",""])[1].split(",").map(x=>x.trim()).filter(Boolean);
+  const res=SQL.res;
+  v.innerHTML=`<div class="sqlwrap"><div class="card schema"><h2 class="h" style="margin:0">Tables</h2>${sch.rows.map(([n,s])=>`<b>${n}</b><span>${cols(s).join(", ")}</span>`).join("")}</div>
+   <div><div class="card" style="padding:16px"><textarea class="f code" id="sql" style="width:100%" spellcheck="false">${esc(SQL.q)}</textarea>
+   <div class="row" style="margin-top:10px"><span class="mut small">Read-only SQLite. Dates are text 'YYYY-MM-DD'. Max 200 rows.</span><span class="grow"></span><button class="btn pri" id="sql_go">${ic("play")} Run query</button></div></div>
+   ${SQL.err?`<div class="err" style="margin-top:14px">${esc(SQL.err)}</div>`:""}
+   ${res?`<div class="card" style="margin-top:14px;overflow:auto;max-height:calc(100vh - 380px)"><table class="t" id="sql_res"><thead><tr>${res.columns.map((c,i)=>`<th class="${res.rows.length&&typeof res.rows[0][i]==="number"?"num":""}">${esc(c)}</th>`).join("")}</tr></thead><tbody>
+   ${res.rows.map(r=>`<tr>${r.map(x=>`<td class="${typeof x==="number"?"num":""}">${x===null?'<span class="mut">null</span>':esc(x)}</td>`).join("")}</tr>`).join("")||`<tr><td colspan="${res.columns.length||1}" class="empty">No rows.</td></tr>`}</tbody></table>
+   <div class="pager">${res.rows.length} row${res.rows.length===1?"":"s"}${res.truncated?" (truncated at 200)":""}</div></div>`:""}</div></div>`;
+  $("#sql_go",v).onclick=async()=>{SQL.q=$("#sql",v).value;try{SQL.res=await call("run_sql",{query:SQL.q});SQL.err=null}catch(e){SQL.err=e.message;SQL.res=null}route()};
+};
+
+/* global search */
+$("#gsearch").addEventListener("keydown",e=>{if(e.key==="Enter"){CUST.q=e.target.value;location.hash="#/customers";route()}});
+(async()=>{await refreshMeta();[TECHS,SERVICES,STAFF]=await Promise.all([call("list_technicians").then(r=>r.technicians),call("list_services").then(r=>r.services),call("list_staff").then(r=>r.staff)]);route()})();
+</script>
+</body>
+</html>
