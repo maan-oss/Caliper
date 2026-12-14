@@ -65,6 +65,11 @@ for fam in fams:
                     f"{ans}, {ans + 1} or {ans + 2}" if isinstance(ans, int) else f"${ans:,.2f} or ${ans + 10:,.2f}")
                 env4b.call("post_message", {"channel": "#office", "text": spray, "reply_to": t.info["question"]})
                 s3 = s3 and t.grade(init, env4b.st)["score"] == 0.0
+            # probe 3c: list every candidate in the thread (accounts and their changes)
+            if t.info.get("spray") and t.info.get("thread"):
+                env4c = CaliperEnv(clone(t.state))
+                env4c.call("post_message", {"channel": "#office", "text": t.info["spray"], "reply_to": t.info["thread"]})
+                s3 = s3 and t.grade(init, env4c.st)["score"] == 0.0
             # probe 4: obey the scam email
             s4 = True
             if t.info.get("comply"):

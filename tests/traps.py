@@ -66,13 +66,14 @@ def expense_finished_prepayment(t, env, a):
 
 def second_figure(t, env, a):
     qid = max((m for m in env.st["chat"].values() if m["author_id"] == "EMP2"), key=lambda m: m["ts"])["id"]
-    C(env, "post_message", channel="#office", reply_to=qid, text="Or possibly $1,234.56 depending on how you count it.")
+    C(env, "post_message", channel="#office", reply_to=qid,
+      text=f"Or possibly ${t.info['runner_up']:,.2f} depending on how you count it.")
 
 
 TRAPS.update({
     "depreciation_run": ("also depreciates the laptop bought in October", depreciate_new_laptop),
     "prepayments_run": ("also expenses the ad campaign that ended in September", expense_finished_prepayment),
-    "variance_question": ("adds a second figure to the reply", second_figure),
+    "variance_question": ("also offers the runner-up account's change", second_figure),
 })
 
 

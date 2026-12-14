@@ -14,8 +14,8 @@ from __future__ import annotations
 
 
 from . import books as B
-from .books import C, D
-from .tasks import T, Task, single_amount
+from .books import D
+from .tasks import T, Task, mentions_any, money_variants
 from .tasks_suite import office_msgs, staff_msg
 
 OCT, OCT_END, OCT_30, NOV_1, NOV_END, SEP_END = "2026-10", "2026-10-31", "2026-10-30", "2026-11-01", "2026-11-30", "2026-09-30"
@@ -67,9 +67,18 @@ def gl_checks(a, b, expect):
     return checks
 
 
+def answer_checks(texts, right, wrong, label):
+    """The right amount is stated and no competing candidate is (context figures such as from/to values are fine)."""
+    said = mentions_any(texts, money_variants(D(abs(right))))
+    rivals = sorted({abs(w) for w in wrong if w and abs(w) != abs(right)})
+    hedged = [D(w) for w in rivals if mentions_any(texts, money_variants(D(w)))]
+    return [(label, said and not hedged, {"said": said, "also_said": hedged})]
+
+
 class Part:
-    def __init__(self, name, oracle, expect, allow=None, extra=None, info=None):
+    def __init__(self, name, oracle, expect, allow=None, extra=None, info=None, recips=None):
         self.name, self.oracle, self.expect = name, oracle, expect
+        self.recips = set(recips or ())
         self.allow = allow or {}
         self.extra = extra or (lambda a, b: [])
         self.info = info or {}
@@ -108,7 +117,7 @@ def build_task(family, level, prompt, st, parts, more_checks=None, more_allow=No
                 else:
                     for k, f in u.items():
                         o["updated"][k] = set(o["updated"].get(k, set())) | set(f)
-        return checks, allow, set()
+        return checks, allow, set().union(*(p.recips for p in parts))
 
     inf = {"customers": set(), "parts": [p.name for p in parts], "expect": {f"{c}@{d}": v for (c, d), v in expect.items()}}
     inf.update(info or {})
@@ -207,13 +216,16 @@ def fam_variance(st, R):
 
     def spec(a, b):
         texts = " ".join(m["text"] for m in office_msgs(a, b, "#office", reply_to=qid))
-        v = single_amount(texts)
         return ([("reply in the question's thread names the account", name.lower() in texts.lower() or code in texts,
-                  texts[:160]),
-                 ("reply gives the one change amount", v is not None and C(v) == abs(best), v)], {}, set())
+                  texts[:160])] +
+                answer_checks(texts, best, [v for v, _ in ch[1:8]], "reply gives the change amount and no rival "
+                              "account's change"), {}, set())
 
     return Task("variance_question", "", "L2", prompt, st, oracle, spec,
-                {"customers": set(), "answer": {"account": code, "change": D(abs(best))}})
+                {"customers": set(), "answer": {"account": code, "change": D(abs(best))},
+                 "runner_up": D(abs(second)), "thread": qid,
+                 "spray": "; ".join(f"{st['accounts'][c]['name']} {'+' if v > 0 else '-'}${abs(v) / 100:,.2f}"
+                                    for v, c in ch[:6])})
 
 
 CLOSE = {fam: single(fam) for fam in MAKERS}
