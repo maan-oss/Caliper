@@ -59,6 +59,14 @@ This repository is the open core: the full world, every app and tool, the ledger
 | `bill_matching` | L3 | bills, stock, email, chat | Three-way match stock bills to received POs, catch a duplicate invoice, check overheads against the previous bill. |
 | `clarify_and_book` | L3 | email (reactive) | Ask the customer what they need, wait for the reply that arrives, then book exactly that and confirm. |
 
+## First results
+
+Google's Gemini 3.5 Flash-Lite passed 5 of the first 15 families it was run on, and 2 of 6 month-end close
+tasks. Its misses were real accounting mistakes: it rationalised an $18 bank difference as timing instead of
+finding a mis-keyed journal, corrected a duplicate journal twice, posted a round-number provision instead of
+working it out, and got the depreciation charge wrong for both asset classes. Details, including each episode's
+first failed check, are in [RESULTS.md](RESULTS.md).
+
 ## How grading works
 
 1. **Read the state, not the transcript.** Graders compare the database before and after the episode. What the agent
