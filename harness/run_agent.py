@@ -55,7 +55,7 @@ def _throttle():
         time.sleep(wait)
 
 
-def post(url, payload, key=None, timeout=900, tries=4):
+def post(url, payload, key=None, timeout=900, tries=8):
     """POST with retries on connection problems, 429 and 5xx; other 4xx (e.g. context too long) is raised."""
     for k in range(tries):
         _throttle()
@@ -68,8 +68,8 @@ def post(url, payload, key=None, timeout=900, tries=4):
         except urllib.error.HTTPError as e:
             if (e.code < 500 and e.code != 429) or k == tries - 1:
                 raise
-            if e.code == 429:
-                time.sleep(30 * (k + 1))
+            if e.code in (429, 503):
+                time.sleep(min(120, 20 * (k + 1)))
                 continue
         except (urllib.error.URLError, ConnectionError, TimeoutError) as e:
             if k == tries - 1:
@@ -104,7 +104,8 @@ def fallback_calls(text):
     return calls
 
 
-def run_episode(task, base_url, model, key=None, max_steps=None, temperature=0.6, thinking=False, max_tokens=2048):
+def run_episode(task, base_url, model, key=None, max_steps=None, temperature=0.6, thinking=False, max_tokens=2048,
+                reasoning_effort=None):
     env = CaliperEnv(clone(task.state))
     init = clone(task.state)
     msgs = [{"role": "system", "content": SYSTEM}, {"role": "user", "content": task.prompt}]
@@ -117,9 +118,13 @@ def run_episode(task, base_url, model, key=None, max_steps=None, temperature=0.6
                    "max_tokens": max_tokens}
         if "127.0.0.1" in base_url or "localhost" in base_url:
             payload["chat_template_kwargs"] = {"enable_thinking": thinking}
+        if reasoning_effort:
+            payload["reasoning_effort"] = reasoning_effort
         try:
             r = post(base_url.rstrip("/") + "/chat/completions", payload, key)
         except urllib.error.HTTPError as e:
+            if e.code in (429, 503):  # quota or capacity, not the model's fault: leave the episode unrecorded
+                raise ServerDown(f"HTTP {e.code}")
             err = f"HTTP {e.code}: {e.read()[:300]!r}"
             break
         except ServerDown:
@@ -138,9 +143,16 @@ def run_episode(task, base_url, model, key=None, max_steps=None, temperature=0.6
             fb = fallback_calls(content)
             calls = [(n, json.dumps(a), f"c{steps}_{i}") for i, (n, a) in enumerate(fb)]
         am = {"role": "assistant", "content": content}
+        if m.get("extra_content"):            # Gemini thought signatures must be sent back unchanged
+            am["extra_content"] = m["extra_content"]
         if calls:
-            am["tool_calls"] = [{"id": cid, "type": "function", "function": {"name": n, "arguments": a if isinstance(a, str) else json.dumps(a)}}
-                                for n, a, cid in calls]
+            raw = m.get("tool_calls") or []
+            am["tool_calls"] = []
+            for i, (n, a, cid) in enumerate(calls):
+                tc = {"id": cid, "type": "function", "function": {"name": n, "arguments": a if isinstance(a, str) else json.dumps(a)}}
+                if i < len(raw) and raw[i].get("extra_content"):
+                    tc["extra_content"] = raw[i]["extra_content"]
+                am["tool_calls"].append(tc)
         msgs.append(am)
         if not calls:
             nudges += 1
@@ -191,6 +203,8 @@ def main():
     ap.add_argument("--thinking", action="store_true")
     ap.add_argument("--out", default="runs/results.jsonl")
     ap.add_argument("--rpm", type=float, default=0, help="max requests per minute (e.g. 5 for a free Gemini key)")
+    ap.add_argument("--max-tokens", type=int, default=2048, help="per reply, including any thinking tokens")
+    ap.add_argument("--reasoning-effort", default=None, help="low | medium | high (APIs that support it)")
     a = ap.parse_args()
     RATE["gap"] = 60.0 / a.rpm if a.rpm else 0.0
     fams = list(FAMILIES) if a.families == "all" else a.families.split(",")
@@ -207,7 +221,8 @@ def main():
     tasks = [t for t in tasks if t.task_id not in done]
     print(f"{len(tasks)} episodes to run ({len(done)} already done)", flush=True)
     with cf.ThreadPoolExecutor(a.workers) as ex, open(a.out, "a") as fo:
-        futs = {ex.submit(run_episode, t, a.base_url, a.model, a.api_key, a.max_steps, a.temperature, a.thinking): t for t in tasks}
+        futs = {ex.submit(run_episode, t, a.base_url, a.model, a.api_key, a.max_steps, a.temperature, a.thinking,
+                          a.max_tokens, a.reasoning_effort): t for t in tasks}
         for fu in cf.as_completed(futs):
             t = futs[fu]
             try:
